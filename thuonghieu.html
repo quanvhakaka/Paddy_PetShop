@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thương Hiệu Đối Tác - Paddy.vn | Thức Ăn & Phụ Kiện Thú Cưng</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a; /* Deep Blue */
+            --primary-light: #2563eb;
+            --secondary: #ff5722; /* Vibrant Orange */
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-body: #f3f4f6;
+            --bg-white: #ffffff;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            width: 100%;
+        }
+
+        /* --- TOP BAR --- */
+        .top-bar {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar-left {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-left span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-bar-right {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-right a:hover {
+            color: var(--primary-light);
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--bg-white);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px;
+            padding-right: 50px;
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 40px;
+            background: var(--primary);
+            color: var(--bg-white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-shrink: 0;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-item:hover {
+            color: var(--primary-light);
+        }
+
+        .action-icon {
+            position: relative;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background: var(--secondary);
+            color: var(--bg-white);
+            font-size: 11px;
+            font-weight: 700;
+            height: 18px;
+            min-width: 18px;
+            padding: 0 5px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-white);
+        }
+
+        .action-text {
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+        }
+
+        .action-text span:last-child {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* --- NAVIGATION --- */
+        .navigation {
+            background-color: var(--primary);
+            color: var(--bg-white);
+        }
+
+        .nav-list {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 15px 15px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-item:hover .nav-link {
+            background-color: var(--primary-light);
+        }
+
+        .nav-link i {
+            margin-left: 5px;
+            font-size: 12px;
+        }
+
+        /* --- BREADCRUMB --- */
+        .breadcrumb {
+            padding: 15px 0;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-light);
+        }
+
+        .breadcrumb i {
+            font-size: 10px;
+            color: #d1d5db;
+        }
+
+        .breadcrumb span {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* --- BRAND SHOWCASE PAGE STYLE --- */
+        .brand-header-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            color: white;
+            padding: 50px 0;
+            text-align: center;
+            border-radius: var(--radius-xl);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .brand-header-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .brand-header-banner h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .brand-header-banner p {
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.85;
+        }
+
+        .brand-grid-showcase {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .brand-showcase-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-showcase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary-light);
+        }
+
+        .brand-showcase-card.active {
+            border: 2px solid var(--primary-light);
+            background: #eff6ff;
+        }
+
+        .brand-logo-holder {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-body);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--primary-light);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            transition: var(--transition);
+        }
+
+        .brand-showcase-card:hover .brand-logo-holder {
+            background: var(--primary-light);
+            color: white;
+            transform: scale(1.08);
+        }
+
+        .brand-showcase-card.active .brand-logo-holder {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .brand-showcase-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .brand-showcase-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* --- PRODUCT GRID BY BRAND --- */
+        .brand-explorer-section {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            padding: 40px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 60px;
+        }
+
+        .brand-explorer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand-explorer-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-explorer-title span {
+            color: var(--primary-light);
+        }
+
+        .brand-explorer-select {
+            padding: 8px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            background-color: var(--bg-white);
+            transition: var(--transition);
+        }
+
+        .brand-explorer-select:focus {
+            border-color: var(--primary-light);
+        }
+
+        /* Reused product grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .product-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+            border-color: rgba(30, 58, 138, 0.3);
+        }
+
+        .product-badge-sale {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ef4444;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .product-img-wrap {
+            width: 100%;
+            padding-top: 100%;
+            position: relative;
+            background-color: #fff;
+            overflow: hidden;
+        }
+
+        .product-img-wrap img {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: contain;
+            padding: 10px;
+            transition: var(--transition);
+        }
+
+        .product-card:hover .product-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .product-brand {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .product-title {
+            font-size: 14px;
+            color: var(--text-main);
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex-grow: 1;
+        }
+
+        .product-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .rating {
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .sold {
+            color: var(--text-muted);
+            border-left: 1px solid var(--border);
+            padding-left: 8px;
+        }
+
+        .product-price-row {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .price-current {
+            color: #ef4444;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .price-old {
+            color: var(--text-muted);
+            font-size: 12px;
+            text-decoration: line-through;
+        }
+
+        .product-add {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: var(--transition);
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.2);
+        }
+
+        .product-card:hover .product-add {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-add:hover {
+            background: var(--primary-light);
+            transform: scale(1.05);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--bg-white);
+            padding: 60px 0 20px;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .footer-contact li {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer-contact i {
+            color: var(--primary);
+            font-size: 16px;
+            margin-top: 3px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .brand-grid-showcase {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                display: none;
+            }
+            .header-main {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .search-bar {
+                max-width: 100%;
+                order: 3;
+            }
+            .nav-list {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .brand-header-banner {
+                padding: 30px 15px;
+            }
+            .brand-grid-showcase {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .brand-explorer-section {
+                padding: 20px;
+            }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-left">
+                <span><i class="fa-solid fa-fire" style="color: #ef4444;"></i> Tiết kiệm đến 25% khi là thành viên Paddy</span>
+            </div>
+            <div class="top-bar-right">
+                <a href="#"><i class="fa-solid fa-truck-fast"></i> Tra cứu đơn hàng</a>
+                <a href="#"><i class="fa-solid fa-store"></i> Hệ thống cửa hàng</a>
+                <a href="#"><i class="fa-solid fa-headset"></i> Hotline: 0867 677 891</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-main">
+            <a href="trangchu.html" class="logo">
+                Paddy<span>.vn</span>
+            </a>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <input type="text" placeholder="Tìm kiếm thức ăn, phụ kiện, cát vệ sinh...">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- Actions -->
+            <div class="header-actions">
+                <a href="dangnhap.html" class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div class="action-text">
+                        <span id="user-display-name">Đăng nhập</span>
+                        <span>Tài khoản</span>
+                    </div>
+                </a>
+                <div class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="action-badge" id="cart-badge-count">3</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span style="color: var(--secondary);" id="cart-badge-price">450.000đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+        <div class="container">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fa-solid fa-bars" style="margin-right: 8px;"></i> Danh Mục Sản Phẩm</a>
+                </li>
+                <li class="nav-item"><a href="sanphamcho.html" class="nav-link">Cho Chó <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="sanphammeo.html" class="nav-link">Cho Mèo <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="thuonghieu.html" class="nav-link" style="background-color: var(--primary-light);">Thương Hiệu</a></li>
+                <li class="nav-item"><a href="khuyen-mai.html" class="nav-link" style="color: #fde047;">Khuyến Mãi</a></li>
+                <li class="nav-item"><a href="cua-hang.html" class="nav-link">Cửa Hàng Paddy</a></li>
+                <li class="nav-item"><a href="blog.html" class="nav-link">Blog & Kinh Nghiệm</a></li>
+                
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container" style="margin-top: 30px;">
+        
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="trangchu.html">Trang chủ</a>
+            <i class="fa-solid fa-angle-right"></i>
+            <span>Thương Hiệu</span>
+        </div>
+
+        <!-- Banner -->
+        <div class="brand-header-banner">
+            <h1>THƯƠNG HIỆU HỢP TÁC CHIẾN LƯỢC</h1>
+            <p>Paddy tự hào hợp tác với hơn 200+ thương hiệu chăm sóc thú cưng uy tín hàng đầu thế giới nhằm mang lại những sản phẩm chất lượng, chính hãng tốt nhất.</p>
+        </div>
+
+        <!-- Brands Grid Showcase -->
+        <div class="brand-grid-showcase">
+            
+            <div class="brand-showcase-card active" data-brand="Royal Canin">
+                <div class="brand-logo-holder"><i class="fa-solid fa-shield-cat"></i></div>
+                <h3>Royal Canin</h3>
+                <p>Thương hiệu hạt & dinh dưỡng chuyên sâu cho chó mèo của Pháp.</p>
+            </div>
+
+            <div class="brand-showcase-card" data-brand="SOS">
+                <div class="brand-logo-holder"><i class="fa-solid fa-soap"></i></div>
+                <h3>SOS</h3>
+                <p>Dòng sữa tắm khử mùi, dưỡng lông mềm mượt nổi tiếng.</p>
+            </div>
+
+            <div class="brand-showcase-card" data-brand="Nekko">
+                <div class="brand-logo-holder"><i class="fa-solid fa-fish-fins"></i></div>
+                <h3>Nekko</h3>
+                <p>Pate thạch cao cấp thơm ngon từ cá ngừ cho mèo của Thái Lan.</p>
+            </div>
+
+            <div class="brand-showcase-card" data-brand="Pedigree">
+                <div class="brand-logo-holder"><i class="fa-solid fa-bone"></i></div>
+                <h3>Pedigree</h3>
+                <p>Thức ăn hạt, pate và bánh xương chăm sóc răng chó con.</p>
+            </div>
+
+        </div>
+
+        <!-- Dynamic Brand Explorer -->
+        <section class="brand-explorer-section">
+            <div class="brand-explorer-header">
+                <h2 class="brand-explorer-title"><i class="fa-solid fa-boxes-stacked"></i> SẢN PHẨM CỦA THƯƠNG HIỆU <span id="brand-explorer-name">ROYAL CANIN</span></h2>
+                
+                <select class="brand-explorer-select" id="brand-explorer-select-filter">
+                    <option value="Royal Canin">Royal Canin</option>
+                    <option value="SOS">SOS</option>
+                    <option value="Nekko">Nekko</option>
+                    <option value="Pedigree">Pedigree</option>
+                    <option value="Nutrience">Nutrience</option>
+                    <option value="Makar">Makar</option>
+                    <option value="Snow Cat">Snow Cat</option>
+                    <option value="OEM">OEM</option>
+                </select>
+            </div>
+
+            <div class="product-grid" id="brand-product-grid">
+                <!-- Products loaded dynamically from products.ts PRODUCT_DB -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h2 class="logo" style="margin-bottom: 20px;">Paddy<span>.vn</span></h2>
+                    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px;">Hệ thống siêu thị thú cưng uy tín số 1 Việt Nam. Chuyên cung cấp hạt thức ăn, pate, phụ kiện và cát vệ sinh chính hãng.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Về Chúng Tôi</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Giới thiệu Paddy</a></li>
+                        <li><a href="#">Hệ thống cửa hàng</a></li>
+                        <li><a href="#">Liên hệ hợp tác</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Chính Sách</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Chính sách giao hàng</a></li>
+                        <li><a href="#">Chính sách đổi trả 7 ngày</a></li>
+                        <li><a href="#">Bảo mật thông tin</a></li>
+                        <li><a href="#">Điều khoản sử dụng</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Thông Tin Liên Hệ</h4>
+                    <ul class="footer-contact">
+                        <li><i class="fa-solid fa-location-dot"></i> 168 Nguyễn Gia Trí, P.25, Bình Thạnh, TP.HCM</li>
+                        <li><i class="fa-solid fa-phone"></i> Hotline: 0867 677 891</li>
+                        <li><i class="fa-solid fa-envelope"></i> Email: contact@paddy.vn</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Paddy Pet Shop. Bảo lưu mọi quyền.</p>
+                <div style="font-size: 12px; color: var(--text-muted);">Được lập trình bằng tình yêu thương thú cưng.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shared Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/products.js"></script>
+
+    <!-- Custom Brand Explorer Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.brand-showcase-card');
+            const selectFilter = document.getElementById('brand-explorer-select-filter');
+            const brandTitleName = document.getElementById('brand-explorer-name');
+            const grid = document.getElementById('brand-product-grid');
+
+            const renderBrandProducts = (brandName) => {
+                if (!grid) return;
+                grid.innerHTML = '';
+                brandTitleName.textContent = brandName.toUpperCase();
+
+                // PRODUCT_DB is loaded from products.js
+                const db = window.PRODUCT_DB || [];
+                const filtered = db.filter(p => p.brand.toLowerCase().trim() === brandName.toLowerCase().trim());
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 40px; background: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; width: 100%;">
+                            <i class="fa-regular fa-folder-open" style="font-size: 48px; color: #9ca3af; margin-bottom: 15px;"></i>
+                            <p style="color: #6b7280; font-size: 15px; font-weight: 500;">Thương hiệu này hiện đang cập nhật sản phẩm lên hệ thống.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                filtered.forEach(p => {
+                    // createProductCard is a helper loaded from products.js
+                    if (window.createProductCard) {
+                        grid.appendChild(window.createProductCard(p));
+                    }
+                });
+            };
+
+            // Initialize default brand view
+            renderBrandProducts('Royal Canin');
+
+            // Set card click listeners
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    cards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    const brand = card.getAttribute('data-brand');
+                    if (brand) {
+                        selectFilter.value = brand;
+                        renderBrandProducts(brand);
+                    }
+                });
+            });
+
+            // Set select change listener
+            if (selectFilter) {
+                selectFilter.addEventListener('change', () => {
+                    const brand = selectFilter.value;
+                    renderBrandProducts(brand);
+                    
+                    // Highlight matching card if exists
+                    cards.forEach(c => {
+                        if (c.getAttribute('data-brand') === brand) {
+                            c.classList.add('active');
+                        } else {
+                            c.classList.remove('active');
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

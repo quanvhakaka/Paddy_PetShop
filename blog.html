@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog & Kinh Nghiệm - Paddy.vn | Cẩm Nang Chăm Sóc Thú Cưng</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a; /* Deep Blue */
+            --primary-light: #2563eb;
+            --secondary: #ff5722; /* Vibrant Orange */
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-body: #f3f4f6;
+            --bg-white: #ffffff;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            width: 100%;
+        }
+
+        /* --- TOP BAR --- */
+        .top-bar {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar-left {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-left span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-bar-right {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-right a:hover {
+            color: var(--primary-light);
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--bg-white);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px;
+            padding-right: 50px;
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 40px;
+            background: var(--primary);
+            color: var(--bg-white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-shrink: 0;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-item:hover {
+            color: var(--primary-light);
+        }
+
+        .action-icon {
+            position: relative;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background: var(--secondary);
+            color: var(--bg-white);
+            font-size: 11px;
+            font-weight: 700;
+            height: 18px;
+            min-width: 18px;
+            padding: 0 5px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-white);
+        }
+
+        .action-text {
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+        }
+
+        .action-text span:last-child {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* --- NAVIGATION --- */
+        .navigation {
+            background-color: var(--primary);
+            color: var(--bg-white);
+        }
+
+        .nav-list {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 15px 15px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-item:hover .nav-link {
+            background-color: var(--primary-light);
+        }
+
+        .nav-link i {
+            margin-left: 5px;
+            font-size: 12px;
+        }
+
+        /* --- BREADCRUMB --- */
+        .breadcrumb {
+            padding: 15px 0;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-light);
+        }
+
+        .breadcrumb i {
+            font-size: 10px;
+            color: #d1d5db;
+        }
+
+        .breadcrumb span {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* --- BLOG BANNER --- */
+        .blog-header-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            color: white;
+            padding: 50px 0;
+            text-align: center;
+            border-radius: var(--radius-xl);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .blog-header-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 87, 34, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .blog-header-banner h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .blog-header-banner p {
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.85;
+        }
+
+        /* --- FILTER & SEARCH BAR --- */
+        .blog-control-bar {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+        }
+
+        .blog-categories-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab-btn {
+            background: var(--bg-body);
+            border: 1.5px solid transparent;
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-tab-btn:hover {
+            background: #e0e7ff;
+            color: var(--primary-light);
+        }
+
+        .category-tab-btn.active {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+
+        .blog-search {
+            position: relative;
+            width: 320px;
+            max-width: 100%;
+        }
+
+        .blog-search input {
+            width: 100%;
+            height: 40px;
+            padding: 0 16px;
+            padding-left: 40px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-full);
+            font-size: 13.5px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .blog-search input:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .blog-search i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* --- BLOG MAIN LAYOUT --- */
+        .blog-main-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        /* --- LEFT SIDE: ARTICLES --- */
+        .articles-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        /* Featured Article Card */
+        .featured-post-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            transition: var(--transition);
+        }
+
+        .featured-post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .featured-img-wrap {
+            width: 50%;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 4/3;
+        }
+
+        .featured-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .featured-post-card:hover .featured-img-wrap img {
+            transform: scale(1.04);
+        }
+
+        .featured-info {
+            width: 50%;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .post-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .post-meta-row span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .post-category-badge {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-light);
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            width: fit-content;
+            margin-bottom: 15px;
+        }
+
+        .featured-title-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.3;
+            margin-bottom: 12px;
+            transition: var(--transition);
+        }
+
+        .featured-post-card:hover .featured-title-text {
+            color: var(--primary-light);
+        }
+
+        .featured-excerpt {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 25px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .read-more-btn {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            margin-top: auto;
+        }
+
+        .read-more-btn i {
+            transition: transform 0.2s ease;
+        }
+
+        .featured-post-card:hover .read-more-btn i {
+            transform: translateX(4px);
+        }
+
+        .read-more-btn:hover {
+            color: var(--primary);
+        }
+
+        /* Grid of standard articles */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .article-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .article-img-wrap {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .article-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .article-card:hover .article-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .article-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .article-title-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: var(--transition);
+            margin-top: 4px;
+        }
+
+        .article-card:hover .article-title-text {
+            color: var(--primary-light);
+        }
+
+        .article-excerpt {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-card:hover .read-more-btn i {
+            transform: translateX(4px);
+        }
+
+        /* --- RIGHT SIDE: SIDEBAR --- */
+        .sidebar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .sidebar-widget {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .widget-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            position: relative;
+            letter-spacing: 0.5px;
+        }
+
+        .widget-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background-color: var(--primary-light);
+        }
+
+        /* Trending list */
+        .trending-articles-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .trending-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .trending-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .trending-img-wrap {
+            width: 70px;
+            height: 55px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .trending-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .trending-item:hover .trending-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .trending-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .trending-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .trending-item:hover .trending-title {
+            color: var(--primary-light);
+        }
+
+        .trending-date {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Tip of the day widget */
+        .tips-widget-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            color: #1e3a8a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tips-widget-box::before {
+            content: '\f1b0';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            font-size: 90px;
+            color: rgba(37, 99, 235, 0.05);
+            bottom: -20px;
+            right: -10px;
+            pointer-events: none;
+        }
+
+        .tip-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary-light);
+        }
+
+        .tip-header i {
+            animation: swing 2s ease infinite;
+        }
+
+        .tip-text {
+            font-size: 13.5px;
+            line-height: 1.6;
+            font-weight: 500;
+            color: #1e3a8a;
+        }
+
+        /* Sidebar Newsletter */
+        .sidebar-newsletter {
+            text-align: center;
+        }
+
+        .sidebar-newsletter i {
+            font-size: 36px;
+            color: var(--secondary);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .sidebar-newsletter h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .sidebar-newsletter p {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .sidebar-newsletter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-newsletter-form input {
+            height: 40px;
+            padding: 0 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .sidebar-newsletter-form input:focus {
+            border-color: var(--primary-light);
+        }
+
+        .sidebar-newsletter-form button {
+            height: 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(30, 58, 138, 0.15);
+        }
+
+        .sidebar-newsletter-form button:hover {
+            background: var(--primary-light);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--bg-white);
+            padding: 60px 0 20px;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .footer-contact li {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer-contact i {
+            color: var(--primary);
+            font-size: 16px;
+            margin-top: 3px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes swing {
+            0%, 100% { transform: rotate(0); }
+            20% { transform: rotate(10deg); }
+            40% { transform: rotate(-8deg); }
+            60% { transform: rotate(4deg); }
+            80% { transform: rotate(-4deg); }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .blog-main-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar-container {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                display: none;
+            }
+            .header-main {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .search-bar {
+                max-width: 100%;
+                order: 3;
+            }
+            .nav-list {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .blog-header-banner {
+                padding: 30px 15px;
+            }
+            .blog-control-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .blog-search {
+                width: 100%;
+            }
+            .featured-post-card {
+                flex-direction: column;
+            }
+            .featured-img-wrap {
+                width: 100%;
+            }
+            .featured-info {
+                width: 100%;
+                padding: 20px;
+            }
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar-container {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-left">
+                <span><i class="fa-solid fa-fire" style="color: #ef4444;"></i> Tiết kiệm đến 25% khi là thành viên Paddy</span>
+            </div>
+            <div class="top-bar-right">
+                <a href="#"><i class="fa-solid fa-truck-fast"></i> Tra cứu đơn hàng</a>
+                <a href="#"><i class="fa-solid fa-store"></i> Hệ thống cửa hàng</a>
+                <a href="#"><i class="fa-solid fa-headset"></i> Hotline: 0867 677 891</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-main">
+            <a href="trangchu.html" class="logo">
+                Paddy<span>.vn</span>
+            </a>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <input type="text" placeholder="Tìm kiếm thức ăn, phụ kiện, cát vệ sinh...">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- Actions -->
+            <div class="header-actions">
+                <a href="dangnhap.html" class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div class="action-text">
+                        <span id="user-display-name">Đăng nhập</span>
+                        <span>Tài khoản</span>
+                    </div>
+                </a>
+                <div class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="action-badge" id="cart-badge-count">3</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span style="color: var(--secondary);" id="cart-badge-price">450.000đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+        <div class="container">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fa-solid fa-bars" style="margin-right: 8px;"></i> Danh Mục Sản Phẩm</a>
+                </li>
+                <li class="nav-item"><a href="sanphamcho.html" class="nav-link">Cho Chó <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="sanphammeo.html" class="nav-link">Cho Mèo <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="thuonghieu.html" class="nav-link">Thương Hiệu</a></li>
+                <li class="nav-item"><a href="khuyen-mai.html" class="nav-link" style="color: #fde047;">Khuyến Mãi</a></li>
+                <li class="nav-item"><a href="cua-hang.html" class="nav-link">Cửa Hàng Paddy</a></li>
+                <li class="nav-item"><a href="blog.html" class="nav-link" style="background-color: var(--primary-light);">Blog & Kinh Nghiệm</a></li>
+                
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container" style="margin-top: 30px;">
+        
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="trangchu.html">Trang chủ</a>
+            <i class="fa-solid fa-angle-right"></i>
+            <span>Blog & Kinh Nghiệm</span>
+        </div>
+
+        <!-- Banner -->
+        <div class="blog-header-banner">
+            <h1>PADDY MAGAZINE</h1>
+            <p>Khám phá cẩm nang chăm sóc thú cưng chuyên sâu, kinh nghiệm y tế và dinh dưỡng vàng từ các chuyên gia thú y hàng đầu thế giới.</p>
+        </div>
+
+        <!-- Search and Categories Tab Controls -->
+        <div class="blog-control-bar">
+            <div class="blog-categories-tabs" id="blog-tabs">
+                <button class="category-tab-btn active" data-category="all">Tất Cả</button>
+                <button class="category-tab-btn" data-category="dog">Chăm Sóc Chó</button>
+                <button class="category-tab-btn" data-category="cat">Chăm Sóc Mèo</button>
+                <button class="category-tab-btn" data-category="nutrition">Dinh Dưỡng Vàng</button>
+                <button class="category-tab-btn" data-category="health">Sức Khỏe & Kinh Nghiệm</button>
+            </div>
+            <div class="blog-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-blog" placeholder="Tìm bài viết cẩm nang...">
+            </div>
+        </div>
+
+        <!-- Blog Main Section -->
+        <div class="blog-main-grid">
+            
+            <!-- Left Side: Articles list -->
+            <main class="articles-container">
+                
+                <!-- Hero Featured Article (Loaded dynamically) -->
+                <div id="featured-article-hook"></div>
+
+                <!-- Articles Grid (Loaded dynamically) -->
+                <div class="articles-grid" id="articles-grid-hook">
+                    <!-- Standard article cards loaded here -->
+                </div>
+
+            </main>
+
+            <!-- Right Side: Sidebar -->
+            <aside class="sidebar-container">
+                
+                <!-- Tip of the day widget -->
+                <div class="tips-widget-box">
+                    <div class="tip-header">
+                        <i class="fa-solid fa-lightbulb"></i> Lời Khuyên Hôm Nay
+                    </div>
+                    <div class="tip-text" id="daily-pet-tip">
+                        "Cung cấp đủ nước là cực kỳ quan trọng đối với mèo để ngăn ngừa sỏi tiết niệu. Hãy thử đặt nhiều bát nước sạch ở các góc nhà hoặc sử dụng máy lọc nước phun sương."
+                    </div>
+                </div>
+
+                <!-- Widget: Trending Posts -->
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">Bài Viết Xem Nhiều</h3>
+                    <div class="trending-articles-list" id="trending-list-hook">
+                        <!-- Compact trending cards loaded here -->
+                    </div>
+                </div>
+
+                <!-- Widget: Newsletter -->
+                <div class="sidebar-widget">
+                    <div class="sidebar-newsletter">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                        <h4>Nhận Cẩm Nang Định Kỳ</h4>
+                        <p>Đăng ký email để nhận những kiến thức bổ ích nhất về việc chăm sóc pet yêu của bạn hàng tuần.</p>
+                        <form class="sidebar-newsletter-form" id="blog-newsletter-form">
+                            <input type="email" placeholder="Địa chỉ Email của bạn..." required>
+                            <button type="submit">Đăng Ký Ngay</button>
+                        </form>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h2 class="logo" style="margin-bottom: 20px;">Paddy<span>.vn</span></h2>
+                    <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px;">Hệ thống siêu thị thú cưng uy tín số 1 Việt Nam. Chuyên cung cấp hạt thức ăn, pate, phụ kiện và cát vệ sinh chính hãng.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Về Chúng Tôi</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Giới thiệu Paddy</a></li>
+                        <li><a href="#">Hệ thống cửa hàng</a></li>
+                        <li><a href="#">Liên hệ hợp tác</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Chính Sách</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Chính sách giao hàng</a></li>
+                        <li><a href="#">Chính sách đổi trả 7 ngày</a></li>
+                        <li><a href="#">Bảo mật thông tin</a></li>
+                        <li><a href="#">Điều khoản sử dụng</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Thông Tin Liên Hệ</h4>
+                    <ul class="footer-contact">
+                        <li><i class="fa-solid fa-location-dot"></i> 168 Nguyễn Gia Trí, P.25, Bình Thạnh, TP.HCM</li>
+                        <li><i class="fa-solid fa-phone"></i> Hotline: 0867 677 891</li>
+                        <li><i class="fa-solid fa-envelope"></i> Email: contact@paddy.vn</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Paddy Pet Shop. Bảo lưu mọi quyền.</p>
+                <div style="font-size: 12px; color: var(--text-muted);">Được lập trình bằng tình yêu thương thú cưng.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shared App Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/products.js"></script>
+
+    <!-- Custom Blog & Experience Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Mock Blog Database
+            const BLOG_DB = [
+                {
+                    id: 1,
+                    title: "Chế Độ Dinh Dưỡng Hoàn Hảo Cho Chó Con Dưới 1 Tuổi Phát Triển Toàn Diện",
+                    excerpt: "Tìm hiểu chế độ ăn giàu protein, DHA và các loại hạt chuyên dụng hỗ trợ cún cưng phát triển hệ khung xương vững chắc, răng chắc khỏe và trí não vượt trội trong giai đoạn vàng.",
+                    content: "",
+                    category: "nutrition",
+                    categoryName: "Dinh Dưỡng",
+                    img: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=700&auto=format&fit=crop&q=80",
+                    date: "20/05/2026",
+                    author: "Dr. Hoàng Minh (Thú Y Paddy)",
+                    readTime: "5 phút đọc",
+                    isFeatured: true,
+                    isTrending: true
+                },
+                {
+                    id: 2,
+                    title: "Cát Đất Sét Hay Cát Đậu Nành Tofu: Lựa Chọn Nào Tốt Nhất Cho Mèo?",
+                    excerpt: "So sánh chi tiết ưu nhược điểm về khả năng vón cục nhanh, khử mùi chất thải, độ bụi mịn và tính thân thiện môi trường của các dòng cát vệ sinh phổ biến nhất hiện nay.",
+                    content: "",
+                    category: "cat",
+                    categoryName: "Chăm Sóc Mèo",
+                    img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&auto=format&fit=crop&q=80",
+                    date: "18/05/2026",
+                    author: "Thùy Chi (Pet Stylist)",
+                    readTime: "6 phút đọc",
+                    isFeatured: false,
+                    isTrending: true
+                },
+                {
+                    id: 3,
+                    title: "5 Bước Tắm Cho Chó Tại Nhà Thư Giãn, Thơm Lâu Như Đi Spa Chuyên Nghiệp",
+                    excerpt: "Chia sẻ bí quyết chải sạch lông rối, chọn nhiệt độ nước thích hợp, lựa chọn sữa tắm khử mùi mềm lông SOS phù hợp và kỹ thuật sấy khô nhanh phòng bệnh nấm da ở cún.",
+                    content: "",
+                    category: "dog",
+                    categoryName: "Chăm Sóc Chó",
+                    img: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=600&auto=format&fit=crop&q=80",
+                    date: "15/05/2026",
+                    author: "Khánh An (Paddy Spa Manager)",
+                    readTime: "4 phút đọc",
+                    isFeatured: false,
+                    isTrending: false
+                },
+                {
+                    id: 4,
+                    title: "Làm Sao Nhận Biết Thú Cưng Bị Stress, Trầm Cảm Và Cách Khắc Phục Nhanh Chóng",
+                    excerpt: "Những dấu hiệu cảnh báo như mèo cưng lầm lì bỏ ăn, chó sưng tấy do liếm chân liên tục và cách thiết lập không gian sống bình yên, giải tỏa tâm lý lo lắng cho pet.",
+                    content: "",
+                    category: "health",
+                    categoryName: "Sức Khỏe",
+                    img: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&auto=format&fit=crop&q=80",
+                    date: "12/05/2026",
+                    author: "Dr. Green Vet",
+                    readTime: "7 phút đọc",
+                    isFeatured: false,
+                    isTrending: true
+                },
+                {
+                    id: 5,
+                    title: "Pate Tươi Hay Hạt Khô: Giải Pháp Cân Bằng Nước Và Dưỡng Chất Cho Mèo",
+                    excerpt: "Phân tích khoa học từ bác sĩ dinh dưỡng về nhu cầu nước hàng ngày của mèo, cách phối trộn hạt khô và pate giúp bảo vệ tối ưu chức năng thận và đường tiết niệu.",
+                    content: "",
+                    category: "nutrition",
+                    categoryName: "Dinh Dưỡng",
+                    img: "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=600&auto=format&fit=crop&q=80",
+                    date: "10/05/2026",
+                    author: "Dr. Hoàng Minh (Thú Y Paddy)",
+                    readTime: "5 phút đọc",
+                    isFeatured: false,
+                    isTrending: false
+                },
+                {
+                    id: 6,
+                    title: "Bí Quyết Vàng Chăm Sóc Mèo Con Mất Mẹ Giai Đoạn Từ 1 Đến 4 Tuần Tuổi",
+                    excerpt: "Hướng dẫn thực chiến cách ủ ấm lồng nuôi, kỹ thuật cho uống sữa Bio Milk tiệt trùng chống sặc và cách kích thích massage giúp mèo sơ sinh tiêu hóa thuận lợi.",
+                    content: "",
+                    category: "cat",
+                    categoryName: "Chăm Sóc Mèo",
+                    img: "https://images.unsplash.com/photo-1574158622643-69d34d72650a?w=600&auto=format&fit=crop&q=80",
+                    date: "05/05/2026",
+                    author: "Hồng Ngọc (Cộng đồng Yêu Mèo)",
+                    readTime: "8 phút đọc",
+                    isFeatured: false,
+                    isTrending: false
+                }
+            ];
+
+            // 2. Pet Tips Database
+            const PET_TIPS = [
+                "Cung cấp đủ nước là cực kỳ quan trọng đối với mèo để ngăn ngừa sỏi tiết niệu. Hãy thử đặt nhiều bát nước sạch ở các góc nhà hoặc sử dụng máy lọc nước phun sương.",
+                "Đừng bao giờ cho chó ăn sô-cô-la, hành tây hoặc nho. Những thực phẩm này chứa độc tố mạnh có thể gây suy thận cấp tính đe dọa tính mạng cún yêu.",
+                "Chải lông hàng ngày không chỉ giúp thú cưng hạn chế rối lông, loại bỏ lông chết mà còn kích thích tuần hoàn máu dưới da giúp lông mới mọc lên bóng mượt hơn.",
+                "Vệ sinh tai cún cưng và mèo cưng hàng tuần bằng dung dịch chuyên dụng để ngăn ngừa nhiễm trùng tai, ve tai và mùi hôi khó chịu.",
+                "Hãy tẩy giun định kỳ mỗi 3-6 tháng một lần cho thú cưng trưởng thành để bảo vệ hệ tiêu hóa và phòng tránh các bệnh truyền nhiễm sang người."
+            ];
+
+            const featuredHook = document.getElementById('featured-article-hook');
+            const gridHook = document.getElementById('articles-grid-hook');
+            const trendingHook = document.getElementById('trending-list-hook');
+            const searchInput = document.getElementById('search-blog');
+            const tabs = document.querySelectorAll('.category-tab-btn');
+            const tipEl = document.getElementById('daily-pet-tip');
+
+            let currentCategory = 'all';
+            let searchQuery = '';
+
+            // 3. Render Pet Tip of the Day dynamically on load
+            const randomTip = PET_TIPS[Math.floor(Math.random() * PET_TIPS.length)];
+            if (tipEl) {
+                tipEl.innerHTML = `"${randomTip}"`;
+            }
+
+            // 4. Render Articles Function
+            const renderArticles = () => {
+                if (!gridHook || !featuredHook) return;
+
+                // Filter database based on current state
+                let filtered = BLOG_DB.filter(post => {
+                    const matchCat = currentCategory === 'all' || post.category === currentCategory;
+                    const matchSearch = searchQuery === '' || 
+                                        post.title.toLowerCase().includes(searchQuery) ||
+                                        post.excerpt.toLowerCase().includes(searchQuery);
+                    return matchCat && matchSearch;
+                });
+
+                // Clear layout hooks
+                featuredHook.innerHTML = '';
+                gridHook.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    gridHook.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; background: #ffffff; border-radius: 16px; border: 1px solid #e5e7eb; width: 100%;">
+                            <i class="fa-regular fa-paper-plane" style="font-size: 48px; color: #cbd5e1; margin-bottom: 15px;"></i>
+                            <p style="color: #6b7280; font-size: 15px; font-weight: 600;">Không tìm thấy bài viết cẩm nang nào phù hợp với tìm kiếm của bạn.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // If no search filter, display the first matching item as Featured Post
+                let displayGridPosts = filtered;
+                if (searchQuery === '' && filtered.some(p => p.isFeatured)) {
+                    const featuredPost = filtered.find(p => p.isFeatured) || filtered[0];
+                    featuredHook.innerHTML = `
+                        <div class="featured-post-card">
+                            <div class="featured-img-wrap">
+                                <img src="${featuredPost.img}" alt="${featuredPost.title}">
+                            </div>
+                            <div class="featured-info">
+                                <div class="post-category-badge">${featuredPost.categoryName}</div>
+                                <h3 class="featured-title-text"><a href="#">${featuredPost.title}</a></h3>
+                                <p class="featured-excerpt">${featuredPost.excerpt}</p>
+                                <div class="post-meta-row">
+                                    <span><i class="fa-regular fa-calendar"></i> ${featuredPost.date}</span>
+                                    <span><i class="fa-regular fa-user"></i> ${featuredPost.author}</span>
+                                    <span><i class="fa-regular fa-clock"></i> ${featuredPost.readTime}</span>
+                                </div>
+                                <a href="#" class="read-more-btn">Đọc Cẩm Nang <i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    `;
+                    // Exclude featured post from grid list
+                    displayGridPosts = filtered.filter(p => p.id !== featuredPost.id);
+                }
+
+                // Render remaining items in grid
+                displayGridPosts.forEach(post => {
+                    const card = document.createElement('div');
+                    card.className = 'article-card';
+                    card.innerHTML = `
+                        <div class="article-img-wrap">
+                            <img src="${post.img}" alt="${post.title}">
+                        </div>
+                        <div class="article-info">
+                            <div class="post-meta-row" style="margin-bottom: 8px;">
+                                <span class="post-category-badge" style="margin-bottom: 0; padding: 2px 8px; font-size: 10px;">${post.categoryName}</span>
+                                <span><i class="fa-regular fa-calendar"></i> ${post.date}</span>
+                            </div>
+                            <h4 class="article-title-text"><a href="#">${post.title}</a></h4>
+                            <p class="article-excerpt">${post.excerpt}</p>
+                            <div class="post-meta-row" style="margin-top: auto; border-top: 1px solid #f1f5f9; padding-top: 12px; margin-bottom: 0;">
+                                <span><i class="fa-regular fa-clock"></i> ${post.readTime}</span>
+                                <a href="#" class="read-more-btn" style="margin-left: auto;">Đọc thêm <i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    `;
+                    gridHook.appendChild(card);
+                });
+            };
+
+            // 5. Render Trending list in Sidebar
+            const renderTrending = () => {
+                if (!trendingHook) return;
+                trendingHook.innerHTML = '';
+                
+                const trendingPosts = BLOG_DB.filter(post => post.isTrending).slice(0, 3);
+                trendingPosts.forEach(post => {
+                    const el = document.createElement('div');
+                    el.className = 'trending-item';
+                    el.innerHTML = `
+                        <div class="trending-img-wrap">
+                            <img src="${post.img}" alt="${post.title}">
+                        </div>
+                        <div class="trending-info">
+                            <h4 class="trending-title">${post.title}</h4>
+                            <span class="trending-date"><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i> ${post.date}</span>
+                        </div>
+                    `;
+                    trendingHook.appendChild(el);
+                });
+            };
+
+            // 6. Setup Category Tab Click Event Listeners
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentCategory = tab.getAttribute('data-category');
+                    renderArticles();
+                });
+            });
+
+            // 7. Setup Live Search Event Listener
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    searchQuery = searchInput.value.trim().toLowerCase();
+                    renderArticles();
+                });
+            }
+
+            // 8. Newsletter Signup form handler
+            const newsletterForm = document.getElementById('blog-newsletter-form');
+            if (newsletterForm) {
+                newsletterForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const emailInput = newsletterForm.querySelector('input[type="email"]');
+                    if (emailInput && emailInput.value.trim() !== '') {
+                        if (window.toast) {
+                            window.toast.show(`Cảm ơn bạn! Bản tin cẩm nang sẽ được gửi định kỳ tới "${emailInput.value}"`, "success");
+                        } else {
+                            alert("Đăng ký nhận cẩm nang thành công!");
+                        }
+                        emailInput.value = '';
+                    }
+                });
+            }
+
+            // Initialize rendering
+            renderArticles();
+            renderTrending();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cửa Hàng Paddy - Chuỗi Pet Shop Uy Tín | Paddy.vn</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --secondary: #ff5722;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-body: #f3f4f6;
+            --bg-white: #ffffff;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* --- TOP BAR --- */
+        .top-bar {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar-left {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-left span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-bar-right {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-right a:hover {
+            color: var(--primary-light);
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--bg-white);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px;
+            padding-right: 50px;
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 40px;
+            background: var(--primary);
+            color: var(--bg-white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-shrink: 0;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-item:hover {
+            color: var(--primary-light);
+        }
+
+        .action-icon {
+            position: relative;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background: var(--secondary);
+            color: var(--bg-white);
+            font-size: 11px;
+            font-weight: 700;
+            height: 18px;
+            min-width: 18px;
+            padding: 0 5px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-white);
+        }
+
+        .action-text {
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+        }
+
+        .action-text span:last-child {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* --- NAVIGATION --- */
+        .navigation {
+            background-color: var(--primary);
+            color: var(--bg-white);
+        }
+
+        .nav-list {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 15px 15px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-item:hover .nav-link {
+            background-color: var(--primary-light);
+        }
+
+        /* --- PAGE TITLE --- */
+        .page-title-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .page-title-section h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .page-title-section p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px 0 60px;
+        }
+
+        /* --- STORE CONTENT --- */
+        .stores-container {
+            margin-bottom: 50px;
+            flex: 1;
+        }
+
+        .store-intro {
+            background: var(--bg-white);
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .store-intro h2 {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .store-intro p {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .store-features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: var(--radius-md);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            color: var(--primary-light);
+            margin-bottom: 10px;
+        }
+
+        .feature-text {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        /* --- STORE CARDS --- */
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .store-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            height: 300px;
+        }
+
+        .store-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .store-image {
+            width: 40%;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        .store-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .store-card:hover .store-image img {
+            transform: scale(1.05);
+        }
+
+        .store-details {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .store-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .store-address {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .store-address i {
+            color: var(--secondary);
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .store-contact {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-item i {
+            color: var(--primary-light);
+            width: 16px;
+        }
+
+        .store-hours {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: var(--radius-md);
+        }
+
+        .store-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .store-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn-primary-store {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .btn-primary-store:hover {
+            background: var(--primary);
+        }
+
+        .btn-secondary-store {
+            background: #f3f4f6;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary-store:hover {
+            background: var(--border);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--bg-white);
+            padding: 60px 0 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .stores-grid {
+                grid-template-columns: 1fr;
+            }
+            .store-card {
+                height: auto;
+                flex-direction: column;
+            }
+            .store-image {
+                width: 100%;
+                height: 200px;
+            }
+            .store-features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .page-title-section h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-left">
+                <span><i class="fa-solid fa-fire" style="color: #ef4444;"></i> Hệ thống cửa hàng Paddy tại TP.HCM</span>
+            </div>
+            <div class="top-bar-right">
+                <a href="#"><i class="fa-solid fa-truck-fast"></i> Tra cứu đơn hàng</a>
+                <a href="cua-hang.html"><i class="fa-solid fa-store"></i> Cửa Hàng</a>
+                <a href="#"><i class="fa-solid fa-headset"></i> Hotline: 0867 677 891</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-main">
+            <a href="trangchu.html" class="logo">
+                Paddy<span>.vn</span>
+            </a>
+
+            <div class="search-bar">
+                <input type="text" placeholder="Tìm kiếm...">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- Actions -->
+            <div class="header-actions">
+                <a href="dangnhap.html" class="action-item" style="text-decoration: none; color: inherit;">
+                    <div class="action-icon">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div class="action-text">
+                        <span id="user-display-name">Đăng nhập</span>
+                        <span>Tài khoản</span>
+                    </div>
+                </a>
+                <div class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="action-badge" id="cart-badge-count">3</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span style="color: var(--secondary);" id="cart-badge-price">450.000đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+        <div class="container">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fa-solid fa-bars" style="margin-right: 8px;"></i> Danh Mục Sản Phẩm</a>
+                </li>
+                <li class="nav-item"><a href="sanphamcho.html" class="nav-link">Cho Chó <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="sanphammeo.html" class="nav-link">Cho Mèo <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="thuonghieu.html" class="nav-link">Thương Hiệu</a></li>
+                <li class="nav-item"><a href="khuyen-mai.html" class="nav-link" style="color: #fde047;">Khuyến Mãi</a></li>
+                <li class="nav-item"><a href="cua-hang.html" class="nav-link" style="background-color: var(--primary-light);">Cửa Hàng Paddy</a></li>
+                <li class="nav-item"><a href="blog.html" class="nav-link">Blog & Kinh Nghiệm</a></li>
+                
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Page Title -->
+        <section class="page-title-section">
+            <div class="container">
+                <h1>🏪 Cửa Hàng Paddy - Pet Shop Uy Tín</h1>
+                <p>Chuỗi cửa hàng chuyên bán thức ăn & phụ kiện thú cưng tại TP.HCM</p>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="container stores-container">
+        <!-- Store Introduction -->
+        <div class="store-intro">
+            <h2>Giới Thiệu Cửa Hàng Paddy</h2>
+            <p>
+                Paddy là chuỗi cửa hàng pet shop uy tín hàng đầu tại TP.HCM, chuyên cung cấp thức ăn cao cấp, phụ kiện 
+                chất lượng và các dịch vụ chăm sóc thú cưng chuyên nghiệp. Với hơn 10 năm kinh nghiệm, chúng tôi cam kết 
+                mang đến những sản phẩm tốt nhất cho các bé yêu của bạn.
+            </p>
+            <div class="store-features">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-check"></i></div>
+                    <div class="feature-text">100% Chính Hãng</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-award"></i></div>
+                    <div class="feature-text">Sản Phẩm Chất Lượng</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-heart"></i></div>
+                    <div class="feature-text">Tư Vấn Chuyên Nghiệp</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-truck"></i></div>
+                    <div class="feature-text">Giao Hàng Nhanh</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stores List -->
+        <h2 style="color: var(--primary); margin-bottom: 30px;">Danh Sách Cửa Hàng Paddy</h2>
+        <div class="stores-grid">
+            <!-- Store 1 -->
+            <div class="store-card">
+                <div class="store-image">
+                    <img src="https://images.unsplash.com/photo-1552053831-71594a27c62d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Chi nhánh 1">
+                </div>
+                <div class="store-details">
+                    <div>
+                        <div class="store-name">Paddy - Chi Nhánh 1</div>
+                        <div class="store-address">
+                            <i class="fa-solid fa-map-marker-alt"></i>
+                            <span>123 Nguyễn Huệ, Quận 1, TP.HCM</span>
+                        </div>
+                        <div class="store-contact">
+                            <div class="contact-item">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>0867 677 891</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>branch1@paddy.vn</span>
+                            </div>
+                        </div>
+                        <div class="store-hours">
+                            <strong>Giờ Mở Cửa:</strong> 8:00 - 20:00 (Hàng ngày)
+                        </div>
+                    </div>
+                    <div class="store-actions">
+                        <a href="dat-lich-hen.html" class="store-btn btn-primary-store">Đặt Lịch</a>
+                        <button class="store-btn btn-secondary-store"><i class="fa-solid fa-map"></i> Chỉ Đường</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store 2 -->
+            <div class="store-card">
+                <div class="store-image">
+                    <img src="https://images.unsplash.com/photo-1553531088-fde7eac0d142?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Chi nhánh 2">
+                </div>
+                <div class="store-details">
+                    <div>
+                        <div class="store-name">Paddy - Chi Nhánh 2</div>
+                        <div class="store-address">
+                            <i class="fa-solid fa-map-marker-alt"></i>
+                            <span>456 Trần Hưng Đạo, Quận 5, TP.HCM</span>
+                        </div>
+                        <div class="store-contact">
+                            <div class="contact-item">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>0867 677 892</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>branch2@paddy.vn</span>
+                            </div>
+                        </div>
+                        <div class="store-hours">
+                            <strong>Giờ Mở Cửa:</strong> 8:30 - 21:00 (Hàng ngày)
+                        </div>
+                    </div>
+                    <div class="store-actions">
+                        <a href="dat-lich-hen.html" class="store-btn btn-primary-store">Đặt Lịch</a>
+                        <button class="store-btn btn-secondary-store"><i class="fa-solid fa-map"></i> Chỉ Đường</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store 3 -->
+            <div class="store-card">
+                <div class="store-image">
+                    <img src="https://images.unsplash.com/photo-1547449987-f1140197e8de?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Chi nhánh 3">
+                </div>
+                <div class="store-details">
+                    <div>
+                        <div class="store-name">Paddy - Chi Nhánh 3</div>
+                        <div class="store-address">
+                            <i class="fa-solid fa-map-marker-alt"></i>
+                            <span>789 Quang Trung, Quận Gò Vấp, TP.HCM</span>
+                        </div>
+                        <div class="store-contact">
+                            <div class="contact-item">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>0867 677 893</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>branch3@paddy.vn</span>
+                            </div>
+                        </div>
+                        <div class="store-hours">
+                            <strong>Giờ Mở Cửa:</strong> 9:00 - 21:30 (Hàng ngày)
+                        </div>
+                    </div>
+                    <div class="store-actions">
+                        <a href="dat-lich-hen.html" class="store-btn btn-primary-store">Đặt Lịch</a>
+                        <button class="store-btn btn-secondary-store"><i class="fa-solid fa-map"></i> Chỉ Đường</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store 4 -->
+            <div class="store-card">
+                <div class="store-image">
+                    <img src="https://images.unsplash.com/photo-1555992336-e0b7e0e2ce86?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Chi nhánh 4">
+                </div>
+                <div class="store-details">
+                    <div>
+                        <div class="store-name">Paddy - Chi Nhánh 4</div>
+                        <div class="store-address">
+                            <i class="fa-solid fa-map-marker-alt"></i>
+                            <span>321 Hoàng Minh Giám, Quận Bình Tân, TP.HCM</span>
+                        </div>
+                        <div class="store-contact">
+                            <div class="contact-item">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>0867 677 894</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>branch4@paddy.vn</span>
+                            </div>
+                        </div>
+                        <div class="store-hours">
+                            <strong>Giờ Mở Cửa:</strong> 8:00 - 20:00 (Hàng ngày)
+                        </div>
+                    </div>
+                    <div class="store-actions">
+                        <a href="dat-lich-hen.html" class="store-btn btn-primary-store">Đặt Lịch</a>
+                        <button class="store-btn btn-secondary-store"><i class="fa-solid fa-map"></i> Chỉ Đường</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>Về Paddy.vn</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Giới Thiệu</a></li>
+                        <li><a href="#">Liên Hệ</a></li>
+                        <li><a href="#">Tuyển Dụng</a></li>
+                        <li><a href="#">Điều Khoản Sử Dụng</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Hỗ Trợ</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Câu Hỏi Thường Gặp</a></li>
+                        <li><a href="#">Chính Sách Bảo Mật</a></li>
+                        <li><a href="#">Hướng Dẫn Mua Hàng</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Thông Tin</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Blog & Kinh Nghiệm</a></li>
+                        <li><a href="#">Sự Kiện</a></li>
+                        <li><a href="#">Khuyến Mãi</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Liên Hệ</h4>
+                    <ul class="footer-links">
+                        <li><i class="fa-solid fa-phone"></i> 0867 677 891</li>
+                        <li><i class="fa-solid fa-envelope"></i> info@paddy.vn</li>
+                        <li><i class="fa-solid fa-map-marker-alt"></i> TP. Hồ Chí Minh</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Paddy.vn - Cửa hàng thức ăn & phụ kiện thú cưng. Bản quyền đã được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

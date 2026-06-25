@@ -1,0 +1,2435 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paddy.vn - Pet Shop Uy Tín | Thức Ăn & Phụ Kiện Thú Cưng</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a; /* Deep Blue */
+            --primary-light: #2563eb;
+            --secondary: #ff5722; /* Vibrant Orange for action/sale */
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --bg-body: #f3f4f6;
+            --bg-white: #ffffff;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* --- TOP BAR --- */
+        .top-bar {
+            background-color: var(--bg-white);
+            color: var(--text-main);
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar-left {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-left span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-bar-right {
+            display: flex;
+            gap: 20px;
+        }
+
+        .top-bar-right a:hover {
+            color: var(--primary-light);
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--bg-white);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px;
+            padding-right: 50px;
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 40px;
+            background: var(--primary);
+            color: var(--bg-white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-shrink: 0;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .action-item:hover {
+            color: var(--primary-light);
+        }
+
+        .action-icon {
+            position: relative;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background: var(--secondary);
+            color: var(--bg-white);
+            font-size: 11px;
+            font-weight: 700;
+            height: 18px;
+            min-width: 18px;
+            padding: 0 5px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-white);
+        }
+
+        .action-text {
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+        }
+
+        .action-text span:last-child {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* --- NAVIGATION --- */
+        .navigation {
+            background-color: var(--primary);
+            color: var(--bg-white);
+        }
+
+        .nav-list {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 15px 15px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-item:hover .nav-link {
+            background-color: var(--primary-light);
+        }
+
+        .nav-link i {
+            margin-left: 5px;
+            font-size: 12px;
+        }
+
+        /* --- HERO BANNER --- */
+        .hero {
+            margin-bottom: 30px;
+        }
+
+        .slider-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+        }
+
+        .hero-banner {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 0;
+        }
+
+        .hero-banner.active {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.1) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            color: var(--bg-white);
+            max-width: 500px;
+            padding-left: 40px;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.8s ease-in-out 0.3s;
+        }
+
+        .hero-banner.active .hero-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 2;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-btn:hover {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--primary);
+        }
+
+        .prev-btn {
+            left: 20px;
+        }
+
+        .next-btn {
+            right: 20px;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 2;
+        }
+
+        .slider-dots .dot {
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slider-dots .dot.active {
+            background: white;
+            transform: scale(1.2);
+        }
+
+        .hero-content h2 {
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 15px;
+        }
+
+        .hero-content p {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary);
+            color: var(--bg-white);
+        }
+
+        .btn-primary:hover {
+            background-color: #e64a19;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3);
+        }
+
+        /* --- GUARANTEES --- */
+        .guarantees {
+            background: var(--bg-white);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .guarantees-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .guarantee-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .guarantee-item:last-child {
+            border-right: none;
+        }
+
+        .guarantee-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(30, 58, 138, 0.1);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .guarantee-text h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .guarantee-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* --- CATEGORIES --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-light);
+            text-transform: none;
+            position: relative;
+        }
+
+        .category-toggle {
+            display: flex;
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toggle-btn {
+            padding: 8px 24px;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-btn i {
+            color: #fbbf24;
+        }
+
+        .toggle-btn.active {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .categories {
+            margin-bottom: 40px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+        }
+
+        .category-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover, .category-card.active {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .category-card.highlight {
+            border-color: #fde047;
+        }
+
+        .category-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-blue-light {
+            background: #e0e7ff;
+        }
+
+        .bg-yellow-light {
+            background: #fef08a;
+        }
+
+        .category-icon img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .category-card span {
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        /* --- PRODUCTS --- */
+        .products {
+            margin-bottom: 40px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+        }
+
+        .product-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+            border-color: rgba(30, 58, 138, 0.3);
+        }
+
+        .product-badge-sale {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ef4444; /* Red */
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .product-img-wrap {
+            width: 100%;
+            padding-top: 100%; /* 1:1 Aspect Ratio */
+            position: relative;
+            background-color: #fff;
+            overflow: hidden;
+        }
+
+        .product-img-wrap img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+            transition: var(--transition);
+        }
+
+        .product-card:hover .product-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-brand {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .product-title {
+            font-size: 14px;
+            color: var(--text-main);
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex-grow: 1;
+        }
+
+        .product-title:hover {
+            color: var(--primary-light);
+        }
+
+        .product-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .rating {
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .sold {
+            color: var(--text-muted);
+            border-left: 1px solid var(--border);
+            padding-left: 8px;
+        }
+
+        .product-price-row {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .price-current {
+            color: #ef4444; /* Red for price */
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .price-old {
+            color: var(--text-muted);
+            font-size: 12px;
+            text-decoration: line-through;
+        }
+
+        .product-add {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: var(--transition);
+            border: none;
+        }
+
+        .product-card:hover .product-add {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-add:hover {
+            background: var(--primary-light);
+        }
+
+        /* --- FLASH SALE --- */
+        .flash-sale-section {
+            background: #fff0f0; /* Soft red bg */
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 40px;
+            border: 1px solid #fee2e2;
+        }
+        
+        .flash-sale-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .flash-sale-header img {
+            height: 30px;
+        }
+
+        .countdown {
+            display: flex;
+            gap: 5px;
+        }
+
+        .countdown span {
+            background: #ef4444;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .countdown b {
+            color: #ef4444;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- BANNER GRID --- */
+        .banner-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .banner-item {
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            display: block;
+        }
+
+        .banner-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .banner-item:hover img {
+            transform: scale(1.03);
+        }
+
+        /* --- BRANDS --- */
+        .brands {
+            margin-bottom: 40px;
+            margin-top: 40px;
+            background: #f4f6fa; /* Soft background like in the screenshot */
+            padding: 30px 24px;
+            border-radius: 16px;
+        }
+
+        .brands .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .brands .section-title {
+            color: #2563eb; /* Blue color as in the screenshot */
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .brands .view-all {
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .brands .view-all:hover {
+            color: #1d4ed8;
+            transform: translateX(3px);
+        }
+
+        .brands-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 20px;
+        }
+
+        .brand-card {
+            background: var(--bg-white);
+            border: 1.5px solid #f3f4f6;
+            border-radius: 16px; /* Rounded corners as in the screenshot */
+            height: 125px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            text-decoration: none;
+        }
+
+        .brand-logo-container {
+            width: 100%;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .brand-logo-container img,
+        .brand-logo-container svg {
+            max-width: 85%;
+            max-height: 90%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            transition: all 0.3s ease;
+        }
+
+        .brand-logo-container img {
+            filter: grayscale(8%) contrast(95%);
+        }
+
+        .brand-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1e293b;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .brand-card:hover {
+            border-color: #2563eb; /* Blue border on hover as in the screenshot */
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.08);
+        }
+
+        .brand-card.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.12);
+        }
+
+        .brand-card:hover .brand-logo-container img,
+        .brand-card:hover .brand-logo-container svg {
+            transform: scale(1.05);
+        }
+
+        .brand-card:hover .brand-logo-container img {
+            filter: grayscale(0%) contrast(100%);
+        }
+
+        .brand-card:hover .brand-name {
+            color: #2563eb;
+        }
+
+        /* --- PADDY'S MAGAZINE & STORES --- */
+        .magazine-section {
+            margin-top: 50px;
+            margin-bottom: 40px;
+        }
+
+        .magazine-title-wrap {
+            margin-bottom: 25px;
+        }
+
+        .magazine-title-wrap h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .magazine-title-wrap p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .magazine-sub-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            position: relative;
+        }
+
+        .magazine-sub-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background-color: var(--primary-light);
+        }
+
+        /* News Section Layout: 1 big card, 3 small stacked cards */
+        .magazine-news-row {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .featured-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .featured-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .featured-img-wrap {
+            width: 100%;
+            height: 380px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .featured-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .featured-card:hover .featured-img-wrap img {
+            transform: scale(1.03);
+        }
+
+        .featured-info {
+            padding: 20px;
+        }
+
+        .article-tag {
+            font-size: 12px;
+            color: var(--primary-light);
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .featured-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+            transition: var(--transition);
+        }
+
+        .featured-title a:hover {
+            color: var(--primary-light);
+        }
+
+        /* Stacked Side Cards */
+        .side-articles-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .horizontal-card {
+            display: flex;
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: var(--transition);
+            height: 105px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .horizontal-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .horizontal-img-wrap {
+            width: 120px;
+            height: 100%;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .horizontal-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .horizontal-card:hover .horizontal-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .horizontal-info {
+            padding: 12px 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .horizontal-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .horizontal-title a:hover {
+            color: var(--primary-light);
+        }
+
+        /* Parallel sections: Chăm sóc & Khuyến mãi */
+        .magazine-columns-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .magazine-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .view-more-magazine {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            margin-bottom: 50px;
+        }
+
+        .view-more-btn {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .view-more-btn:hover {
+            color: var(--primary);
+            transform: translateX(3px);
+        }
+
+        /* STORES SECTION styles */
+        .stores-section {
+            margin-top: 40px;
+            margin-bottom: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stores-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .stores-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stores-view-all {
+            color: var(--primary-light);
+            font-weight: 600;
+            font-size: 14px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stores-view-all:hover {
+            color: var(--primary);
+            transform: translateX(3px);
+        }
+
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .store-card {
+            background: var(--bg-white);
+            border: 1.5px solid #f3f4f6;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .store-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.05);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .store-img-wrap {
+            width: 100%;
+            height: 170px;
+            overflow: hidden;
+        }
+
+        .store-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .store-card:hover .store-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .store-info {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .store-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .store-name:hover {
+            color: var(--primary-light);
+        }
+
+        .store-address {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 15px;
+            min-height: 58px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .store-action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            border-top: 1px dashed var(--border);
+            padding-top: 12px;
+        }
+
+        .store-contact-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .store-contact-mini div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .store-contact-mini i {
+            color: var(--primary-light);
+            font-size: 13px;
+            width: 14px;
+            text-align: center;
+        }
+
+        .directions-btn {
+            background-color: var(--primary-light);
+            color: white;
+            padding: 8px 16px;
+            font-size: 12.5px;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.15);
+            text-align: center;
+            display: inline-block;
+        }
+
+        .directions-btn:hover {
+            background-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(30, 58, 138, 0.25);
+        }
+
+        /* --- RESPONSIVE ADJUSTMENTS --- */
+        @media (max-width: 1024px) {
+            .magazine-news-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .featured-img-wrap {
+                height: 300px;
+            }
+
+            .magazine-columns-row {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .stores-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stores-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--bg-white);
+            padding: 60px 0 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .footer-contact li {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer-contact i {
+            color: var(--primary);
+            font-size: 16px;
+            margin-top: 3px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .newsletter {
+            margin-top: 20px;
+        }
+
+        .newsletter p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .newsletter-form {
+            display: flex;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md) 0 0 var(--radius-md);
+            outline: none;
+            font-size: 14px;
+        }
+
+        .newsletter-form button {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .payment-methods img {
+            height: 25px;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .category-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .product-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .brands-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar, .guarantees {
+                display: none;
+            }
+            .header-main {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .search-bar {
+                max-width: 100%;
+                order: 3;
+            }
+            .nav-list {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .slider-container {
+                height: 250px;
+            }
+            .hero-content h2 {
+                font-size: 24px;
+            }
+            .category-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .brands-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .banner-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body id="home-page">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-left">
+                <span><i class="fa-solid fa-fire" style="color: #ef4444;"></i> Tiết kiệm đến 25% khi là thành viên Paddy</span>
+            </div>
+            <div class="top-bar-right">
+                <a href="#"><i class="fa-solid fa-truck-fast"></i> Tra cứu đơn hàng</a>
+                <a href="#"><i class="fa-solid fa-store"></i> Hệ thống cửa hàng</a>
+                <a href="#"><i class="fa-solid fa-headset"></i> Hotline: 0867 677 891</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-main">
+            <!-- Logo -->
+            <a href="trangchu.html" class="logo">
+                Paddy<span>.vn</span>
+            </a>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <input type="text" placeholder="Tìm kiếm thức ăn, phụ kiện, cát vệ sinh...">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- Actions -->
+            <div class="header-actions">
+                <a href="dangnhap.html" class="action-item" style="text-decoration: none; color: inherit;">
+                    <div class="action-icon">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div class="action-text">
+                        <span id="user-display-name">Đăng nhập</span>
+                        <span>Tài khoản</span>
+                    </div>
+                </a>
+                <div class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="action-badge" id="cart-badge-count">3</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span style="color: var(--secondary);" id="cart-badge-price">450.000đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+        <div class="container">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fa-solid fa-bars" style="margin-right: 8px;"></i> Danh Mục Sản Phẩm</a>
+                </li>
+                <li class="nav-item"><a href="sanphamcho.html" class="nav-link">Cho Chó <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="sanphammeo.html" class="nav-link">Cho Mèo <i class="fa-solid fa-angle-down"></i></a></li>
+                <li class="nav-item"><a href="thuonghieu.html" class="nav-link">Thương Hiệu</a></li>
+                <li class="nav-item"><a href="khuyen-mai.html" class="nav-link" style="color: #fde047;">Khuyến Mãi</a></li>
+                <li class="nav-item"><a href="cua-hang.html" class="nav-link">Cửa Hàng Paddy</a></li>
+                <li class="nav-item"><a href="blog.html" class="nav-link">Blog & Kinh Nghiệm</a></li>
+                <!--  -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="slider-container">
+            <!-- Slide 1 -->
+            <div class="hero-banner slide active" style="background-image: url('https://images.unsplash.com/photo-1450778869180-41d0601e046e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');">
+                <div class="hero-overlay"></div>
+                <div class="container" style="width: 100%;">
+                    <div class="hero-content">
+                        <div style="background: var(--secondary); display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 15px; letter-spacing: 1px;">MEGA SALE THÁNG 5</div>
+                        <h2>Đại Tiệc Thú Cưng Giảm Đến 50%</h2>
+                        <p>Săn deal thức ăn hạt, pate, cát vệ sinh với giá siêu hời. Freeship toàn quốc cho đơn từ 399k.</p>
+                        <button class="btn btn-primary">Mua Sắm Ngay <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="hero-banner slide" style="background-image: url('https://images.unsplash.com/photo-1583337130417-3346a1be7dee?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');">
+                <div class="hero-overlay"></div>
+                <div class="container" style="width: 100%;">
+                    <div class="hero-content">
+                        <div style="background: var(--primary); display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 15px; letter-spacing: 1px;">BỘ SƯU TẬP MỚI</div>
+                        <h2>Phụ Kiện Cao Cấp Cho Thú Cưng</h2>
+                        <p>Khám phá ngay bộ sưu tập đồ chơi và phụ kiện mới nhất dành cho thú cưng của bạn.</p>
+                        <button class="btn btn-primary">Xem Chi Tiết <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="hero-banner slide" style="background-image: url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');">
+                <div class="hero-overlay"></div>
+                <div class="container" style="width: 100%;">
+                    <div class="hero-content">
+                        <div style="background: #10b981; display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 15px; letter-spacing: 1px;">CHĂM SÓC SỨC KHỎE</div>
+                        <h2>Dinh Dưỡng Cân Bằng Mỗi Ngày</h2>
+                        <p>Các sản phẩm pate và hạt dinh dưỡng cao cấp giúp thú cưng khỏe mạnh và năng động.</p>
+                        <button class="btn btn-primary">Khám Phá <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <button class="slider-btn prev-btn"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="slider-btn next-btn"><i class="fa-solid fa-chevron-right"></i></button>
+
+            <!-- Pagination Dots -->
+            <div class="slider-dots">
+                <span class="dot active" data-index="0"></span>
+                <span class="dot" data-index="1"></span>
+                <span class="dot" data-index="2"></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Guarantees -->
+        <div class="guarantees">
+            <div class="guarantees-list">
+                <div class="guarantee-item">
+                    <div class="guarantee-icon"><i class="fa-solid fa-motorcycle"></i></div>
+                    <div class="guarantee-text">
+                        <h4>Giao Hỏa Tốc 2H</h4>
+                        <p>Nội thành Tp.HCM</p>
+                    </div>
+                </div>
+                <div class="guarantee-item">
+                    <div class="guarantee-icon"><i class="fa-solid fa-gift"></i></div>
+                    <div class="guarantee-text">
+                        <h4>Tích Điểm Paddier</h4>
+                        <p>Voucher đến 400K</p>
+                    </div>
+                </div>
+                <div class="guarantee-item">
+                    <div class="guarantee-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                    <div class="guarantee-text">
+                        <h4>Đổi Trả Miễn Phí</h4>
+                        <p>Trong vòng 7 ngày</p>
+                    </div>
+                </div>
+                <div class="guarantee-item">
+                    <div class="guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="guarantee-text">
+                        <h4>100% Chính Hãng</h4>
+                        <p>Hơn 200+ thương hiệu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <section class="categories">
+            <div class="section-header">
+                <h2 class="section-title">Mua Sắm Theo Danh Mục</h2>
+                <div class="category-toggle">
+                    <button class="toggle-btn active" data-target="dog-categories">
+                        <i class="fa-solid fa-dog"></i> Chó
+                    </button>
+                    <button class="toggle-btn" data-target="cat-categories">
+                        <i class="fa-solid fa-cat"></i> Mèo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dog Categories -->
+            <div class="category-grid" id="dog-categories">
+                <!-- Row 1 -->
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-bowl-rice" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Thức Ăn Hạt</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-box-open" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Pate</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-bone" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Bánh Thưởng</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-baseball" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Đồ Chơi</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-link" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Dây Dắt</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-shirt" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Quần Áo</span>
+                </div>
+                <!-- Row 2 -->
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-bed" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Nệm & Chuồng</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-bowl-food" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Bát & Bình</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-spray-can" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Vệ Sinh</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-kit-medical" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Sức Khỏe</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-baby" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Tã & Bỉm</span>
+                </div>
+                <div class="category-card highlight">
+                    <div class="category-icon bg-yellow-light">
+                        <i class="fa-solid fa-percent" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Khuyến Mãi</span>
+                </div>
+            </div>
+
+            <!-- Cat Categories -->
+            <div class="category-grid" id="cat-categories" style="display: none;">
+                <!-- Row 1 -->
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-bowl-rice" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Thức Ăn Hạt</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-box-open" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Pate</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-fish" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Bánh Thưởng</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-baseball" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Đồ Chơi</span>
+                </div>
+                <div class="category-card active">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-box" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Cát Vệ Sinh</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-house-chimney" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Nhà Mèo</span>
+                </div>
+                <!-- Row 2 -->
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-suitcase-rolling" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Balo Vận Chuyển</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-bowl-food" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Bát & Bình</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-spray-can" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Vệ Sinh</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-kit-medical" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Sức Khỏe</span>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon bg-blue-light">
+                        <i class="fa-solid fa-shirt" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Quần Áo</span>
+                </div>
+                <div class="category-card highlight">
+                    <div class="category-icon bg-yellow-light">
+                        <i class="fa-solid fa-percent" style="font-size: 24px; color: var(--primary-light);"></i>
+                    </div>
+                    <span>Khuyến Mãi</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flash Sale -->
+        <section class="flash-sale-section">
+            <div class="flash-sale-header">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ef4444" style="height: 32px; width: 32px; margin-right: 10px; filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.4));">
+                    <path d="M13 10V3L4 14H11V21L20 10H13Z" />
+                </svg>
+                <h2 style="color: #ef4444; font-weight: 800; font-style: italic; font-size: 24px; text-transform: uppercase;">Giờ Vàng Giá Sốc</h2>
+                <div class="countdown">
+                    <span>02</span> <b>:</b> <span>45</span> <b>:</b> <span>12</span>
+                </div>
+            </div>
+            
+            <div id="home-flash-sale-grid" class="product-grid">
+                <!-- Product 1 -->
+                <div class="product-card">
+                    <div class="product-badge-sale">-25%</div>
+                    <a href="#" class="product-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=500&auto=format&fit=crop&q=80" alt="Royal Canin">
+                    </a>
+                    <div class="product-info">
+                        <div class="product-brand">Royal Canin</div>
+                        <a href="#" class="product-title">Thức Ăn Hạt Cho Mèo Con Royal Canin Kitten 2kg</a>
+                        <div class="product-meta">
+                            <div class="rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div class="sold">Đã bán 1.2k</div>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="price-current">395.000₫</span>
+                            <span class="price-old">520.000₫</span>
+                        </div>
+                        <button class="product-add"><i class="fa-solid fa-cart-plus"></i></button>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="product-card">
+                    <div class="product-badge-sale">-15%</div>
+                    <a href="#" class="product-img-wrap">
+                        <img src="img/Whiskas Vị Gà.jpg" alt="Nutrience">
+                    </a>
+                    <div class="product-info">
+                        <div class="product-brand">Nutrience</div>
+                        <a href="#" class="product-title">Hạt Cho Mèo Trưởng Thành Nutrience Original Healthy Adult Indoor</a>
+                        <div class="product-meta">
+                            <div class="rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-regular fa-star-half-stroke"></i>
+                            </div>
+                            <div class="sold">Đã bán 850</div>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="price-current">420.000₫</span>
+                            <span class="price-old">495.000₫</span>
+                        </div>
+                        <button class="product-add"><i class="fa-solid fa-cart-plus"></i></button>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="product-card">
+                    <div class="product-badge-sale">-30%</div>
+                    <a href="#" class="product-img-wrap">
+                        <img src="img/Khay Vệ Sinh Mèo Me-o.jpg" alt="Snow Cat">
+                    </a>
+                    <div class="product-info">
+                        <div class="product-brand">Snow Cat</div>
+                        <a href="#" class="product-title">Cát Đất Sét Vệ Sinh Cho Mèo Snow Cat 10L Siêu Vón Khử Mùi</a>
+                        <div class="product-meta">
+                            <div class="rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-regular fa-star"></i>
+                            </div>
+                            <div class="sold">Đã bán 3.4k</div>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="price-current">65.000₫</span>
+                            <span class="price-old">95.000₫</span>
+                        </div>
+                        <button class="product-add"><i class="fa-solid fa-cart-plus"></i></button>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="product-card">
+                    <div class="product-badge-sale">-10%</div>
+                    <a href="#" class="product-img-wrap">
+                        <img src="img/Dây Dắt Chó Pedigree.jpg" alt="SOS">
+                    </a>
+                    <div class="product-info">
+                        <div class="product-brand">SOS</div>
+                        <a href="#" class="product-title">Sữa Tắm Chó Mèo SOS Chuyên Dụng Khử Mùi, Dưỡng Lông 530ml</a>
+                        <div class="product-meta">
+                            <div class="rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div class="sold">Đã bán 2.1k</div>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="price-current">89.000₫</span>
+                            <span class="price-old">99.000₫</span>
+                        </div>
+                        <button class="product-add"><i class="fa-solid fa-cart-plus"></i></button>
+                    </div>
+                </div>
+
+                <!-- Product 5 -->
+                <div class="product-card">
+                    <div class="product-badge-sale">-20%</div>
+                    <a href="#" class="product-img-wrap">
+                        <img src="img/Royal Canin Mini Adult.jpg" alt="Nekko">
+                    </a>
+                    <div class="product-info">
+                        <div class="product-brand">Nekko</div>
+                        <a href="#" class="product-title">Combo 12 Gói Pate Nekko Dành Cho Mèo Mọi Lứa Tuổi 70g</a>
+                        <div class="product-meta">
+                            <div class="rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                            <div class="sold">Đã bán 5.6k</div>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="price-current">140.000₫</span>
+                            <span class="price-old">175.000₫</span>
+                        </div>
+                        <button class="product-add"><i class="fa-solid fa-cart-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Banner Grid -->
+        <section class="banner-grid">
+            <a href="#" class="banner-item">
+                <img src="https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Banner 1" style="height: 200px; object-fit: cover;">
+            </a>
+            <a href="#" class="banner-item">
+                <img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Banner 2" style="height: 200px; object-fit: cover;">
+            </a>
+        </section>
+
+        <!-- New Products / Highlights -->
+        <section class="products">
+            <div class="section-header" style="flex-direction: column; align-items: center; gap: 15px;">
+                <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+                <div class="highlight-category-toggle" style="display: flex; gap: 10px; background: #f8fafc; padding: 5px; border-radius: 30px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+                    <button class="highlight-btn active" data-filter="dog" style="padding: 10px 30px; border-radius: 25px; border: none; background: #0052FF; color: white; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s;"><span style="font-size: 18px;">🐕</span> Chó</button>
+                    <button class="highlight-btn" data-filter="cat" style="padding: 10px 30px; border-radius: 25px; border: none; background: transparent; color: #64748b; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s;"><span style="font-size: 18px;">🐈</span> Mèo</button>
+                </div>
+            </div>
+            <div id="home-highlight-grid" class="product-grid"></div>
+        </section>
+
+        <!-- Brands Section -->
+        <section class="brands">
+            <div class="section-header">
+                <h2 class="section-title">Brands Boss Mê</h2>
+                <a href="thuonghieu.html" class="view-all">Xem tất cả <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div id="home-brands-grid" class="brands-grid"></div>
+        </section>
+
+        <!-- Brand Products (shown when clicking a brand logo) -->
+        <section class="products" id="home-brand-products-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title">Sản phẩm của <span id="home-brand-name"></span></h2>
+            </div>
+            <div id="home-brand-product-grid" class="product-grid"></div>
+        </section>
+
+        <!-- Paddy's Magazine Section -->
+        <section class="magazine-section">
+            <div class="magazine-title-wrap">
+                <h2>Paddy's Magazine</h2>
+                <p>Cập nhật những thông tin hữu ích về chăm sóc thú cưng từ Paddy</p>
+            </div>
+
+            <!-- Khối 1: Tin Tức -->
+            <div class="magazine-sub-title">Tin Tức</div>
+            <div class="magazine-news-row">
+                <!-- Cột trái: 1 Bài viết lớn -->
+                <article class="featured-card">
+                    <a href="#" class="featured-img-wrap">
+                        <img src="img/Me-O Adult Tuna.jpg" alt="Khai trương chi nhánh 5">
+                    </a>
+                    <div class="featured-info">
+                        <span class="article-tag">Tin Tức</span>
+                        <h3 class="featured-title">
+                            <a href="#">KHAI TRƯƠNG CHI NHÁNH 5: CỬA HÀNG MỚI TOANH - SĂN NHANH DEAL XỊN</a>
+                        </h3>
+                    </div>
+                </article>
+
+                <!-- Cột phải: 3 Bài viết nhỏ xếp chồng dọc -->
+                <div class="side-articles-list">
+                    <!-- Bài phụ 1 -->
+                    <article class="horizontal-card">
+                        <a href="#" class="horizontal-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=400&auto=format&fit=crop&q=80" alt="Điều chỉnh giá Royal Canin">
+                        </a>
+                        <div class="horizontal-info">
+                            <span class="article-tag">Tin Tức</span>
+                            <h4 class="horizontal-title">
+                                <a href="#">[THÔNG BÁO] ĐIỀU CHỈNH GIÁ SẢN PHẨM ROYAL CANIN TỪ 1/6/2026</a>
+                            </h4>
+                        </div>
+                    </article>
+
+                    <!-- Bài phụ 2 -->
+                    <article class="horizontal-card">
+                        <a href="#" class="horizontal-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=400&auto=format&fit=crop&q=80" alt="Soft Opening Paddy 17 Tô Hiến Thành">
+                        </a>
+                        <div class="horizontal-info">
+                            <span class="article-tag">Tin Tức</span>
+                            <h4 class="horizontal-title">
+                                <a href="#">SOFT OPENING PADDY 17 TÔ HIẾN THÀNH - ƯU ĐÃI 8% CHÀO ĐÓN CỬA HÀNG THỨ 5</a>
+                            </h4>
+                        </div>
+                    </article>
+
+                    <!-- Bài phụ 3 -->
+                    <article class="horizontal-card">
+                        <a href="#" class="horizontal-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400&auto=format&fit=crop&q=80" alt="Nhóm Zalo Paddy">
+                        </a>
+                        <div class="horizontal-info">
+                            <span class="article-tag">Tin Tức</span>
+                            <h4 class="horizontal-title">
+                                <a href="#">NHÓM ZALO PADDY ĐÃ MỞ - SEN VÀO NGAY KÈO LỜI!</a>
+                            </h4>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Khối 2: Kiến Thức Chăm Sóc & Khuyến Mãi (2 cột song song) -->
+            <div class="magazine-columns-row">
+                <!-- Cột trái: Kiến thức chăm sóc -->
+                <div>
+                    <div class="magazine-sub-title">Kiến Thức Chăm Sóc Thú Cưng</div>
+                    <div class="magazine-column">
+                        <article class="horizontal-card">
+                            <a href="#" class="horizontal-img-wrap">
+                                <img src="https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?w=400&auto=format&fit=crop&q=80" alt="Dấu hiệu uốn ván ở chó mèo">
+                            </a>
+                            <div class="horizontal-info">
+                                <span class="article-tag" style="color: var(--text-muted);">Kiến Thức Chăm Sóc Thú Cưng</span>
+                                <h4 class="horizontal-title">
+                                    <a href="#">Dấu hiệu uốn ván ở chó mèo: Nhận biết sớm và xử lý kịp thời</a>
+                                </h4>
+                            </div>
+                        </article>
+
+                        <article class="horizontal-card">
+                            <a href="#" class="horizontal-img-wrap">
+                                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&auto=format&fit=crop&q=80" alt="Mèo ăn hạt mèo con">
+                            </a>
+                            <div class="horizontal-info">
+                                <span class="article-tag" style="color: var(--text-muted);">Kiến Thức Chăm Sóc Thú Cưng</span>
+                                <h4 class="horizontal-title">
+                                    <a href="#">Mèo trưởng thành ăn hạt mèo con được không?</a>
+                                </h4>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Khuyến mãi -->
+                <div>
+                    <div class="magazine-sub-title">Khuyến Mãi</div>
+                    <div class="magazine-column">
+                        <article class="horizontal-card">
+                            <a href="#" class="horizontal-img-wrap">
+                                <img src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400&auto=format&fit=crop&q=80" alt="Wanpy Deal">
+                            </a>
+                            <div class="horizontal-info">
+                                <span class="article-tag" style="color: #ef4444;">Khuyến Mãi</span>
+                                <h4 class="horizontal-title">
+                                    <a href="#">MUA HẠT WANPY MÈO – TẶNG NGAY CÁT AATAS 5L SIÊU HỜI</a>
+                                </h4>
+                            </div>
+                        </article>
+
+                        <article class="horizontal-card">
+                            <a href="#" class="horizontal-img-wrap">
+                                <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=400&auto=format&fit=crop&q=80" alt="Lễ hội Songkran">
+                            </a>
+                            <div class="horizontal-info">
+                                <span class="article-tag" style="color: #ef4444;">Khuyến Mãi</span>
+                                <h4 class="horizontal-title">
+                                    <a href="#">THÁNG 4 MÁT LẠNH – THAM GIA LỄ HỘI SONGKRAN - SĂN QUÀ "NGẬP RĂNG" CHO BOSS</a>
+                                </h4>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút căn giữa Xem thêm bài viết -->
+            <div class="view-more-magazine">
+                <a href="#" class="view-more-btn">Xem thêm bài viết <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </section>
+
+        <!-- Stores Section -->
+        <section class="stores-section">
+            <div class="stores-header">
+                <h2 class="stores-title"><i class="fa-solid fa-location-dot" style="color: var(--primary-light);"></i> Cửa hàng Paddy</h2>
+                <a href="#" class="stores-view-all">Xem tất cả <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            
+            <div class="stores-grid">
+                <!-- Chi nhánh 1 -->
+                <div class="store-card">
+                    <div class="store-img-wrap">
+                        <img src="img/Catsrang Indoor.jpg" alt="Paddy Trần Não">
+                    </div>
+                    <div class="store-info">
+                        <h3 class="store-name">91B Trần Não</h3>
+                        <p class="store-address">91B Trần Não, P. An Khánh, Tp. HCM (Quận 2 cũ)</p>
+                        <div class="store-action-row">
+                            <div class="store-contact-mini">
+                                <div><i class="fa-regular fa-clock"></i> 9:00-22:00</div>
+                                <div><i class="fa-solid fa-phone"></i> 0988686330</div>
+                            </div>
+                            <button class="directions-btn">Chỉ Đường</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chi nhánh 2 -->
+                <div class="store-card">
+                    <div class="store-img-wrap">
+                        <img src="img/Catsrang Adult.jpg" alt="Paddy Nguyễn Thị Thập">
+                    </div>
+                    <div class="store-info">
+                        <h3 class="store-name">406 Nguyễn Thị Thập</h3>
+                        <p class="store-address">406 Nguyễn Thị Thập, P. Tần Hưng, Tp. HCM (P. Tân Quy, Q.7 cũ)</p>
+                        <div class="store-action-row">
+                            <div class="store-contact-mini">
+                                <div><i class="fa-regular fa-clock"></i> 9:00-22:00</div>
+                                <div><i class="fa-solid fa-phone"></i> 0961401406</div>
+                            </div>
+                            <button class="directions-btn">Chỉ Đường</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chi nhánh 3 -->
+                <div class="store-card">
+                    <div class="store-img-wrap">
+                        <img src="img/Me-O Kitten.jpg" alt="Paddy Trường Sa">
+                    </div>
+                    <div class="store-info">
+                        <h3 class="store-name">168 Trường Sa</h3>
+                        <p class="store-address">168 Trường Sa, P. Gia Định, Tp. HCM (Phường 1, Q. Bình Thạnh cũ)</p>
+                        <div class="store-action-row">
+                            <div class="store-contact-mini">
+                                <div><i class="fa-regular fa-clock"></i> 9:00-22:00</div>
+                                <div><i class="fa-solid fa-phone"></i> 0374414142</div>
+                            </div>
+                            <button class="directions-btn">Chỉ Đường</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chi nhánh 4 -->
+                <div class="store-card">
+                    <div class="store-img-wrap">
+                        <img src="img/Pedigree Puppy.jpg" alt="Paddy Nơ Trang Long">
+                    </div>
+                    <div class="store-info">
+                        <h3 class="store-name">412 Nơ Trang Long</h3>
+                        <p class="store-address">412/3 Nơ Trang Long, P. Bình Lợi Trung, Tp. HCM (Phường 13, Q.Bình Thạnh cũ)</p>
+                        <div class="store-action-row">
+                            <div class="store-contact-mini">
+                                <div><i class="fa-regular fa-clock"></i> 9:00-22:00</div>
+                                <div><i class="fa-solid fa-phone"></i> 0867677891</div>
+                            </div>
+                            <button class="directions-btn">Chỉ Đường</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chi nhánh 5 -->
+                <div class="store-card">
+                    <div class="store-img-wrap">
+                        <img src="img/Whiskas Cá Ngừ.jpg" alt="Paddy Tô Hiến Thành">
+                    </div>
+                    <div class="store-info">
+                        <h3 class="store-name">17 Tô Hiến Thành</h3>
+                        <p class="store-address">17 Tô Hiến Thành, P. 13, Tp. HCM (Quận 10 cũ)</p>
+                        <div class="store-action-row">
+                            <div class="store-contact-mini">
+                                <div><i class="fa-regular fa-clock"></i> 9:00-22:00</div>
+                                <div><i class="fa-solid fa-phone"></i> 0965233237</div>
+                            </div>
+                            <button class="directions-btn">Chỉ Đường</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Col 1 -->
+                <div class="footer-col">
+                    <a href="trangchu.html" class="logo" style="margin-bottom: 20px; display: inline-block;">
+                        Paddy<span>.vn</span>
+                    </a>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px; line-height: 1.6;">
+                        Paddy.vn - Cửa hàng thú cưng online hàng đầu Việt Nam. Chuyên cung cấp thức ăn, phụ kiện, đồ chơi cho chó mèo chính hãng với giá tốt nhất.
+                    </p>
+                    <div class="newsletter">
+                        <p>Đăng ký nhận tin khuyến mãi</p>
+                        <form class="newsletter-form">
+                            <input type="email" placeholder="Nhập email của bạn...">
+                            <button type="submit">Gửi</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Col 2 -->
+                <div class="footer-col">
+                    <h4>VỀ PADDY</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Giới thiệu Paddy</a></li>
+                        <li><a href="#">Hệ thống cửa hàng</a></li>
+                        <li><a href="#">Tuyển dụng</a></li>
+                        <li><a href="blog.html">Blog & Tin tức</a></li>
+                        <li><a href="#">Điều khoản dịch vụ</a></li>
+                        <li><a href="#">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3 -->
+                <div class="footer-col">
+                    <h4>HỖ TRỢ KHÁCH HÀNG</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Chính sách giao hàng</a></li>
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#">Chính sách khách hàng thân thiết</a></li>
+                        <li><a href="#">Câu hỏi thường gặp</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4 -->
+                <div class="footer-col">
+                    <h4>THÔNG TIN LIÊN HỆ</h4>
+                    <ul class="footer-contact">
+                        <li>
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>Trụ sở: 36 Mạc Đĩnh Chi, Phường Tân Định, Quận 1, TP. Hồ Chí Minh</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-phone"></i>
+                            <span>Hotline: 0867 677 891 (9:00 - 21:00)</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>Email: contact@paddy.vn</span>
+                        </li>
+                    </ul>
+                    <div class="social-links">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Công Ty Cổ Phần TM & DV Paddy. Bản quyền thuộc về Paddy.vn.</p>
+                <div class="payment-methods" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span style="background: #1A1F71; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">VISA</span>
+                    <span style="background: #EB001B; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">MASTERCARD</span>
+                    <span style="background: #A50064; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">MOMO</span>
+                    <span style="background: #008FE5; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">ZALOPAY</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const slides = document.querySelectorAll('.hero-banner.slide');
+            const dots = document.querySelectorAll('.slider-dots .dot');
+            const prevBtn = document.querySelector('.prev-btn');
+            const nextBtn = document.querySelector('.next-btn');
+            let currentSlide = 0;
+            const slideCount = slides.length;
+            let slideInterval;
+
+            if (slideCount === 0) return;
+
+            function goToSlide(index) {
+                slides.forEach(slide => slide.classList.remove('active'));
+                dots.forEach(dot => dot.classList.remove('active'));
+                
+                if (index < 0) {
+                    currentSlide = slideCount - 1;
+                } else if (index >= slideCount) {
+                    currentSlide = 0;
+                } else {
+                    currentSlide = index;
+                }
+                
+                slides[currentSlide].classList.add('active');
+                dots[currentSlide].classList.add('active');
+            }
+
+            function nextSlide() {
+                goToSlide(currentSlide + 1);
+            }
+
+            function prevSlide() {
+                goToSlide(currentSlide - 1);
+            }
+
+            function startSlideShow() {
+                slideInterval = setInterval(nextSlide, 3000);
+            }
+
+            function resetInterval() {
+                clearInterval(slideInterval);
+                startSlideShow();
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    nextSlide();
+                    resetInterval();
+                });
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    prevSlide();
+                    resetInterval();
+                });
+            }
+
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    goToSlide(index);
+                    resetInterval();
+                });
+            });
+
+            startSlideShow();
+
+            // Category Toggle
+            const toggleBtns = document.querySelectorAll('.category-toggle .toggle-btn');
+            toggleBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    toggleBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    document.getElementById('dog-categories').style.display = 'none';
+                    document.getElementById('cat-categories').style.display = 'none';
+                    
+                    const targetId = btn.getAttribute('data-target');
+                    const targetGrid = document.getElementById(targetId);
+                    if (targetGrid) {
+                        targetGrid.style.display = 'grid';
+                    }
+                });
+            });
+        });
+    </script>
+    <script src="js/app.js"></script>
+    <script src="js/products.js"></script>
+</body>
+</html>
