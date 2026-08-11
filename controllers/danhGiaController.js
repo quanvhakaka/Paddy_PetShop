@@ -13,10 +13,14 @@ const getCollectionDataDoc = async (colName, typeName) => {
 
 const saveCollectionDataDoc = async (colName, typeName, data) => {
     const col = mongoose.connection.db.collection(colName);
-    await col.updateOne(
+    const result = await col.updateOne(
         { type: "table", name: typeName },
-        { $set: { data } }
+        { $set: { data } },
+        { upsert: true }
     );
+    if (!result.acknowledged) {
+        throw new Error(`Không ghi được dữ liệu vào collection "${colName}"`);
+    }
 };
 
 exports.createReview = async (req, res) => {
@@ -97,6 +101,7 @@ exports.getProductReviews = async (req, res) => {
 
         res.status(200).json({ success: true, data: mapped });
     } catch (err) {
+        console.error("Lỗi lấy đánh giá sản phẩm:", err);
         res.status(500).json({ success: false, message: err.message });
     }
 };
@@ -121,6 +126,7 @@ exports.getUserReviews = async (req, res) => {
 
         res.status(200).json({ success: true, data: mapped });
     } catch (err) {
+        console.error("Lỗi lấy đánh giá của người dùng:", err);
         res.status(500).json({ success: false, message: err.message });
     }
 };

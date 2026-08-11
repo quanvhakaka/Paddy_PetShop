@@ -273,18 +273,36 @@ let PRODUCT_DB: Product[] = [];
     PRODUCT_DB = db;
 };
 
+// Thông báo lỗi tải dữ liệu cho người dùng thay vì chỉ ghi console
+function notifyLoadError(message: string) {
+    const globalToast = (window as any).toast;
+    if (globalToast) {
+        globalToast.show(message, "error", 5000);
+    }
+}
+
+// Gọi API và bắt lỗi HTTP / lỗi nghiệp vụ (success = false)
+async function fetchApiData(url: string): Promise<any> {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Máy chủ trả về lỗi ${response.status} khi gọi ${url}`);
+    }
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.message || `Không tải được dữ liệu từ ${url}`);
+    }
+    return result.data;
+}
+
 // Hàm tải dữ liệu từ backend
 async function loadProductsFromAPI() {
     try {
         // Cập nhật thành đường dẫn tuyệt đối để tương thích khi bạn chạy Live Server (port 5500)
-        const response = await fetch('http://localhost:5000/api/sanpham');
-        const result = await response.json();
-        if (result.success) {
-            PRODUCT_DB = result.data;
-            (window as any).PRODUCT_DB = PRODUCT_DB;
-        }
+        PRODUCT_DB = await fetchApiData('http://localhost:5000/api/sanpham');
+        (window as any).PRODUCT_DB = PRODUCT_DB;
     } catch (error) {
         console.error("Lỗi tải sản phẩm từ backend API:", error);
+        notifyLoadError("Không tải được danh sách sản phẩm từ máy chủ!");
     }
 }
 
@@ -406,15 +424,10 @@ class ProductCatalog {
     // Load filters dynamically from database
     private async initFilters() {
         try {
-            const [dmRes, thRes] = await Promise.all([
-                fetch('http://localhost:5000/api/sanpham/danhmuc'),
-                fetch('http://localhost:5000/api/sanpham/thuonghieu')
+            const [categories, brands] = await Promise.all([
+                fetchApiData('http://localhost:5000/api/sanpham/danhmuc'),
+                fetchApiData('http://localhost:5000/api/sanpham/thuonghieu')
             ]);
-            const dmData = await dmRes.json();
-            const thData = await thRes.json();
-
-            const categories = dmData.success ? dmData.data : [];
-            const brands = thData.success ? thData.data : [];
 
             // Render Brands
             const brandList = document.getElementById('brand-filter-list');
@@ -445,6 +458,7 @@ class ProductCatalog {
             this.applyFilters();
         } catch (error) {
             console.error("Lỗi nạp bộ lọc động:", error);
+            notifyLoadError("Không tải được bộ lọc sản phẩm từ máy chủ!");
             this.setupListeners();
             this.render(this.filteredProducts);
             this.updateTotalCount(this.filteredProducts.length);
@@ -645,10 +659,8 @@ function initHomepage() {
     const brandsGrid = document.getElementById('home-brands-grid');
     if (brandsGrid) {
         brandsGrid.innerHTML = '';
-        fetch('http://localhost:5000/api/sanpham/thuonghieu')
-            .then(res => res.json())
-            .then(brandData => {
-                const brands = brandData.success ? brandData.data : [];
+        fetchApiData('http://localhost:5000/api/sanpham/thuonghieu')
+            .then(brands => {
                 if (brands.length === 0) return;
                 
                 brands.forEach((b: any) => {
@@ -705,6 +717,7 @@ function initHomepage() {
             })
             .catch(err => {
                 console.error("Lỗi nạp thương hiệu trang chủ:", err);
+                notifyLoadError("Không tải được danh sách thương hiệu!");
             });
     }
 }

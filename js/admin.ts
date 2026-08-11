@@ -160,47 +160,51 @@ function seedOrdersIfEmpty() {
 // Temporary global variables for order items assembly inside Order Modal
 let currentOrderModalItems: OrderItem[] = [];
 
+// Gọi API và báo lỗi HTTP / lỗi nghiệp vụ (success = false)
+async function fetchAdminData(url: string): Promise<any> {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Máy chủ trả về lỗi ${response.status} khi gọi ${url}`);
+    }
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.message || `Không tải được dữ liệu từ ${url}`);
+    }
+    return result.data;
+}
+
 // Load Admin Data from API
 async function loadAdminDataFromAPI() {
-    try {
-        const prodRes = await fetch('http://localhost:5000/api/sanpham');
-        const prodResult = await prodRes.json();
-        if (prodResult.success) {
-            getAdminGlobals().PRODUCT_DB = prodResult.data;
-        }
+    const globals = getAdminGlobals();
+    const resources: { label: string; url: string; apply: (data: any) => void }[] = [
+        { label: 'sản phẩm', url: 'http://localhost:5000/api/sanpham', apply: data => { globals.PRODUCT_DB = data; } },
+        { label: 'người dùng', url: 'http://localhost:5000/api/auth/users', apply: data => { globals.USER_DB = data; } },
+        {
+            label: 'đơn hàng',
+            url: 'http://localhost:5000/api/donhang',
+            apply: data => {
+                globals.ORDER_DB = data;
+                localStorage.setItem('orders', JSON.stringify(data));
+            }
+        },
+        { label: 'thương hiệu', url: 'http://localhost:5000/api/sanpham/thuonghieu', apply: data => { globals.BRAND_DB = data; } },
+        { label: 'danh mục', url: 'http://localhost:5000/api/sanpham/danhmuc', apply: data => { globals.CATEGORY_DB = data; } },
+        { label: 'lịch hẹn', url: 'http://localhost:5000/api/lichhen', apply: data => { globals.APPOINTMENT_DB = data; } }
+    ];
 
-        const userRes = await fetch('http://localhost:5000/api/auth/users');
-        const userResult = await userRes.json();
-        if (userResult.success) {
-            getAdminGlobals().USER_DB = userResult.data;
+    // Một tài nguyên lỗi không được làm hỏng việc tải các tài nguyên còn lại
+    const failed: string[] = [];
+    for (const resource of resources) {
+        try {
+            resource.apply(await fetchAdminData(resource.url));
+        } catch (e) {
+            console.error(`Lỗi tải dữ liệu ${resource.label}:`, e);
+            failed.push(resource.label);
         }
+    }
 
-        const orderRes = await fetch('http://localhost:5000/api/donhang');
-        const orderResult = await orderRes.json();
-        if (orderResult.success) {
-            getAdminGlobals().ORDER_DB = orderResult.data;
-            localStorage.setItem('orders', JSON.stringify(orderResult.data));
-        }
-
-        const brandRes = await fetch('http://localhost:5000/api/sanpham/thuonghieu');
-        const brandResult = await brandRes.json();
-        if (brandResult.success) {
-            getAdminGlobals().BRAND_DB = brandResult.data;
-        }
-
-        const catRes = await fetch('http://localhost:5000/api/sanpham/danhmuc');
-        const catResult = await catRes.json();
-        if (catResult.success) {
-            getAdminGlobals().CATEGORY_DB = catResult.data;
-        }
-
-        const apptRes = await fetch('http://localhost:5000/api/lichhen');
-        const apptResult = await apptRes.json();
-        if (apptResult.success) {
-            getAdminGlobals().APPOINTMENT_DB = apptResult.data;
-        }
-    } catch (e) {
-        console.error('Lỗi tải dữ liệu API', e);
+    if (failed.length > 0) {
+        globals.toast.show(`Không tải được dữ liệu: ${failed.join(', ')}`, "error", 5000);
     }
 }
 
@@ -868,9 +872,7 @@ function setupFormModal() {
                         previewImg.src = e.target.result as string;
                         previewWrap.style.display = 'block';
                     }
-                };2
-
-                
+                };
                 reader.readAsDataURL(imgInput.files[0]);
             } else {
                 previewImg.src = '';

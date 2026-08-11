@@ -25,14 +25,20 @@ document.addEventListener('DOMContentLoaded', () => __awaiter(void 0, void 0, vo
     let db = [];
     try {
         const response = yield fetch('http://localhost:5000/api/sanpham');
-        const result = yield response.json();
-        if (result.success) {
-            db = result.data;
-            getGlobalData().PRODUCT_DB = db; // Lưu lại global state
+        if (!response.ok) {
+            throw new Error(`Máy chủ trả về lỗi ${response.status}`);
         }
+        const result = yield response.json();
+        if (!result.success) {
+            throw new Error(result.message || 'Không tải được danh sách sản phẩm');
+        }
+        db = result.data;
+        getGlobalData().PRODUCT_DB = db; // Lưu lại global state
     }
     catch (err) {
         console.error("Lỗi khi gọi API sản phẩm:", err);
+        showErrorPage("Không thể tải thông tin sản phẩm từ máy chủ. Vui lòng thử lại sau!");
+        return;
     }
     const product = db.find(p => p.id === productId);
     if (!product) {

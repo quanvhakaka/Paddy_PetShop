@@ -22,6 +22,28 @@ app.use('/api/donhang', require('./routes/donHangRoutes'));
 app.use('/api/danhgia', require('./routes/danhGiaRoutes'));
 app.use('/api/lichhen', require('./routes/lichHenRoutes'));
 
+// API 404 (tránh trả về HTML cho các endpoint không tồn tại)
+app.use('/api', (req, res) => {
+    res.status(404).json({ success: false, message: 'Endpoint không tồn tại' });
+});
+
+// Xử lý lỗi tập trung: luôn trả JSON để client đọc được lỗi
+app.use((err, req, res, next) => {
+    console.error(`Lỗi khi xử lý ${req.method} ${req.originalUrl}:`, err);
+    if (res.headersSent) {
+        return next(err);
+    }
+    const status = err.status || err.statusCode || 500;
+    res.status(status).json({
+        success: false,
+        message: status >= 500 ? 'Lỗi server' : (err.message || 'Yêu cầu không hợp lệ')
+    });
+});
+
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection:', reason);
+});
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
