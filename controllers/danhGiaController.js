@@ -1,57 +1,65 @@
-const mongoose = require('mongoose');
 const SanPham = require('../models/SanPham');
+const {
+    getCollectionDataDoc,
+    saveCollectionDataDoc,
+    saveModelDataDoc,
+    nextId
+} = require('../utils/tableDoc');
+const { sendSuccess, sendError, sendServerError } = require('../utils/response');
+const { toSqlDateTime } = require('../utils/datetime');
 
-const getCollectionDataDoc = async (colName, typeName) => {
-    const col = mongoose.connection.db.collection(colName);
-    let doc = await col.findOne({ type: "table", name: typeName });
-    if (!doc) {
-        doc = { type: "table", name: typeName, database: "shopthucung", data: [] };
-        await col.insertOne(doc);
+const REVIEW_COLLECTION = 'danhgiasanpham';
+
+const mapReview = (r) => ({
+    id: r.MaDanhGia,
+    userId: r.MaNguoiDung,
+    productId: Number(r.MaSanPham),
+    rating: Number(r.SoSao),
+    noiDung: r.NoiDung,
+    orderId: r.MaDonHang,
+    createdAt: r.NgayDanhGia
+});
+
+// Lấy đánh giá theo một field bất kỳ rồi map về định dạng client
+const respondWithReviews = async (res, field, value, context) => {
+    try {
+        const dgDoc = await getCollectionDataDoc(REVIEW_COLLECTION);
+        const reviews = dgDoc.data.filter(r => r[field] === value.toString());
+        sendSuccess(res, { data: reviews.map(mapReview) });
+    } catch (err) {
+        sendServerError(res, context, err, err.message);
     }
-    return doc;
-};
-
-const saveCollectionDataDoc = async (colName, typeName, data) => {
-    const col = mongoose.connection.db.collection(colName);
-    await col.updateOne(
-        { type: "table", name: typeName },
-        { $set: { data } }
-    );
 };
 
 exports.createReview = async (req, res) => {
     try {
-        const { userId, userName, productId, rating, noiDung, orderId } = req.body;
+        const { userId, productId, rating, noiDung, orderId } = req.body;
 
         if (!userId || !productId || !rating || !noiDung || !orderId) {
-            return res.status(400).json({ success: false, message: 'Thiếu thông tin đánh giá!' });
+            return sendError(res, 400, 'Thiếu thông tin đánh giá!');
         }
 
-        const dgDoc = await getCollectionDataDoc("danhgiasanpham", "danhgiasanpham");
-        const allReviews = dgDoc.data || [];
+        const dgDoc = await getCollectionDataDoc(REVIEW_COLLECTION);
+        const allReviews = dgDoc.data;
 
         // Check if user already reviewed this product in this order
         const existing = allReviews.find(r => r.MaNguoiDung === userId.toString() && r.MaSanPham === productId.toString() && r.MaDonHang === orderId.toString());
         if (existing) {
-            return res.status(400).json({ success: false, message: 'Bạn đã đánh giá sản phẩm này cho đơn hàng này rồi!' });
+            return sendError(res, 400, 'Bạn đã đánh giá sản phẩm này cho đơn hàng này rồi!');
         }
 
-        // Generate next MaDanhGia
-        const maxDgId = allReviews.reduce((max, r) => Math.max(max, Number(r.MaDanhGia) || 0), 0);
-        const nextDgId = (maxDgId + 1).toString();
-
         const newReview = {
-            MaDanhGia: nextDgId,
+            MaDanhGia: nextId(allReviews, 'MaDanhGia'),
             MaNguoiDung: userId.toString(),
             MaSanPham: productId.toString(),
             SoSao: rating.toString(),
             NoiDung: noiDung,
             MaDonHang: orderId.toString(), // Include MaDonHang to prevent multiple reviews for the same order item
-            NgayDanhGia: new Date().toISOString().replace('T', ' ').substring(0, 19)
+            NgayDanhGia: toSqlDateTime()
         };
 
         allReviews.push(newReview);
-        await saveCollectionDataDoc("danhgiasanpham", "danhgiasanpham", allReviews);
+        await saveCollectionDataDoc(REVIEW_COLLECTION, allReviews);
 
         // Update product average rating
         const productReviews = allReviews.filter(r => r.MaSanPham === productId.toString());
@@ -59,68 +67,23 @@ exports.createReview = async (req, res) => {
         const roundedRating = Math.round(avgRating * 10) / 10;
 
         // Update products doc
-        const sanPhamsDoc = await SanPham.findOne({ type: "table", name: "sanpham" });
+        const sanPhamsDoc = await SanPham.findOne({ type: 'table', name: 'sanpham' });
         if (sanPhamsDoc && sanPhamsDoc.data) {
             const prodIndex = sanPhamsDoc.data.findIndex(p => (p.id === Number(productId) || p.MaSanPham === productId.toString()));
             if (prodIndex !== -1) {
                 sanPhamsDoc.data[prodIndex].rating = roundedRating;
-                sanPhamsDoc.markModified('data');
-                await sanPhamsDoc.save();
+                await saveModelDataDoc(sanPhamsDoc);
             }
         }
 
-        res.status(201).json({ success: true, message: 'Đánh giá thành công!', data: newReview });
-
+        sendSuccess(res, { message: 'Đánh giá thành công!', data: newReview }, 201);
     } catch (err) {
-        console.error("Lỗi khi đánh giá:", err);
-        res.status(500).json({ success: false, message: err.message });
+        sendServerError(res, 'Lỗi khi đánh giá', err, err.message);
     }
 };
 
-exports.getProductReviews = async (req, res) => {
-    try {
-        const { productId } = req.params;
-        const dgDoc = await getCollectionDataDoc("danhgiasanpham", "danhgiasanpham");
-        const allReviews = dgDoc.data || [];
-        const reviews = allReviews.filter(r => r.MaSanPham === productId.toString());
-        
-        // Map to client format
-        const mapped = reviews.map(r => ({
-            id: r.MaDanhGia,
-            userId: r.MaNguoiDung,
-            productId: Number(r.MaSanPham),
-            rating: Number(r.SoSao),
-            noiDung: r.NoiDung,
-            orderId: r.MaDonHang,
-            createdAt: r.NgayDanhGia
-        }));
+exports.getProductReviews = (req, res) =>
+    respondWithReviews(res, 'MaSanPham', req.params.productId, 'Lỗi getProductReviews');
 
-        res.status(200).json({ success: true, data: mapped });
-    } catch (err) {
-        res.status(500).json({ success: false, message: err.message });
-    }
-};
-
-exports.getUserReviews = async (req, res) => {
-    try {
-        const { userId } = req.params;
-        const dgDoc = await getCollectionDataDoc("danhgiasanpham", "danhgiasanpham");
-        const allReviews = dgDoc.data || [];
-        const reviews = allReviews.filter(r => r.MaNguoiDung === userId.toString());
-        
-        // Map to client format
-        const mapped = reviews.map(r => ({
-            id: r.MaDanhGia,
-            userId: r.MaNguoiDung,
-            productId: Number(r.MaSanPham),
-            rating: Number(r.SoSao),
-            noiDung: r.NoiDung,
-            orderId: r.MaDonHang,
-            createdAt: r.NgayDanhGia
-        }));
-
-        res.status(200).json({ success: true, data: mapped });
-    } catch (err) {
-        res.status(500).json({ success: false, message: err.message });
-    }
-};
+exports.getUserReviews = (req, res) =>
+    respondWithReviews(res, 'MaNguoiDung', req.params.userId, 'Lỗi getUserReviews');

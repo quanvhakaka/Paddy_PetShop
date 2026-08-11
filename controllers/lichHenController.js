@@ -1,24 +1,69 @@
-const mongoose = require('mongoose');
-const LichHen = require('../models/LichHen');
+const {
+    getCollectionDataDoc,
+    saveCollectionDataDoc,
+    nextId
+} = require('../utils/tableDoc');
+const { sendSuccess, sendError, sendServerError } = require('../utils/response');
+const { toSqlDateTime, toDisplayDate, toDisplayDateTime, addHoursToTime } = require('../utils/datetime');
+const {
+    toAppointmentStatusVn,
+    toAppointmentStatusCode,
+    toPetTypeVn,
+    toPetTypeCode
+} = require('../utils/mappings');
 
-// Helper to get collection document directly using connection db
-const getCollectionDataDoc = async (colName, typeName) => {
-    const col = mongoose.connection.db.collection(colName);
-    let doc = await col.findOne({ type: "table", name: typeName });
-    if (!doc) {
-        doc = { type: "table", name: typeName, database: "shopthucung", data: [] };
-        await col.insertOne(doc);
+const CONNECTION_ERROR = 'Lỗi kết nối máy chủ!';
+
+// Mã dịch vụ trong bảng dichvu tương ứng với tên dịch vụ ở frontend
+const SERVICE_CODE_MAP = {
+    bath: '1',
+    grooming: '3',
+    nail: '3',
+    spa: '4',
+    ears: '1',
+    teeth: '1'
+};
+
+const toServiceCode = (serviceVal, petType) => {
+    if (serviceVal === 'bath') {
+        return toPetTypeVn(petType) === 'Mèo' ? '2' : '1'; // tắm mèo
     }
-    return doc;
+    return SERVICE_CODE_MAP[serviceVal] || '1';
 };
 
-const saveCollectionDataDoc = async (colName, typeName, data) => {
-    const col = mongoose.connection.db.collection(colName);
-    await col.updateOne(
-        { type: "table", name: typeName },
-        { $set: { data } }
-    );
+const toServiceName = (tenDichVu) => {
+    if (!tenDichVu) return 'bath';
+    if (tenDichVu.includes('Tắm')) return 'bath';
+    if (tenDichVu.includes('Cắt tỉa')) return 'grooming';
+    if (tenDichVu.includes('Khám')) return 'spa';
+    return 'bath';
 };
+
+// Tải các bảng liên quan tới lịch hẹn
+const loadAppointmentTables = async () => {
+    const [lichhenDoc, nguoiDungDoc, thuCungDoc, chitietDoc, dichvuDoc] = await Promise.all([
+        getCollectionDataDoc('lichhen'),
+        getCollectionDataDoc('nguoidung'),
+        getCollectionDataDoc('thucung'),
+        getCollectionDataDoc('chitietlichhen'),
+        getCollectionDataDoc('dichvu')
+    ]);
+
+    return {
+        allAppointments: lichhenDoc.data,
+        allUsers: nguoiDungDoc.data,
+        allPets: thuCungDoc.data,
+        allDetails: chitietDoc.data,
+        allServices: dichvuDoc.data
+    };
+};
+
+const findAppointmentIndex = (allAppointments, id) =>
+    allAppointments.findIndex(a =>
+        a.id === id ||
+        a.MaLichHen === id ||
+        `APPT-${a.MaLichHen}` === id
+    );
 
 // Create a new appointment booking
 exports.createAppointment = async (req, res) => {
@@ -41,37 +86,14 @@ exports.createAppointment = async (req, res) => {
         } = req.body;
 
         if (!customerName || !customerPhone || !address || !petName || !petType || !date || !branch || !time || !services || services.length === 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Vui lòng nhập đầy đủ thông tin bắt buộc!"
-            });
+            return sendError(res, 400, 'Vui lòng nhập đầy đủ thông tin bắt buộc!');
         }
 
-        // Format Date to dd/mm/yyyy
-        let formattedDate = date;
-        try {
-            const parts = date.split('-');
-            if (parts.length === 3) {
-                formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-        } catch(e) {}
-
-        // Load tables
-        const lichhenDoc = await getCollectionDataDoc("lichhen", "lichhen");
-        const nguoiDungDoc = await getCollectionDataDoc("nguoidung", "nguoidung");
-        const thuCungDoc = await getCollectionDataDoc("thucung", "thucung");
-        const chitietDoc = await getCollectionDataDoc("chitietlichhen", "chitietlichhen");
-        const dichvuDoc = await getCollectionDataDoc("dichvu", "dichvu");
-
-        const allAppointments = lichhenDoc.data || [];
-        const allUsers = nguoiDungDoc.data || [];
-        const allPets = thuCungDoc.data || [];
-        const allDetails = chitietDoc.data || [];
-        const allServices = dichvuDoc.data || [];
+        const { allAppointments, allUsers, allPets, allDetails, allServices } = await loadAppointmentTables();
 
         // 1. Resolve MaNguoiDung
-        let currentUserId = "guest";
-        if (userId && userId !== "guest") {
+        let currentUserId = 'guest';
+        if (userId && userId !== 'guest') {
             currentUserId = userId.toString();
         } else {
             // Find guest in nguoidung by phone or email
@@ -80,87 +102,66 @@ exports.createAppointment = async (req, res) => {
                 currentUserId = existingUser.MaNguoiDung;
             } else {
                 // Create new guest user in nguoidung
-                const maxUserId = allUsers.reduce((max, u) => Math.max(max, Number(u.MaNguoiDung) || 0), 0);
-                currentUserId = (maxUserId + 1).toString();
-                const newUser = {
+                currentUserId = nextId(allUsers, 'MaNguoiDung');
+                allUsers.push({
                     MaNguoiDung: currentUserId,
                     TenNguoiDung: customerName,
-                    MaVaiTro: "2", // customer
-                    Email: customerEmail || "",
-                    MatKhau: "", // guest no password
+                    MaVaiTro: '2', // customer
+                    Email: customerEmail || '',
+                    MatKhau: '', // guest no password
                     SoDienThoai: customerPhone,
                     DiaChi: address,
                     AnhDaiDien: null,
-                    TrangThai: "1",
-                    NgayTao: new Date().toISOString().replace('T', ' ').substring(0, 19)
-                };
-                allUsers.push(newUser);
-                await saveCollectionDataDoc("nguoidung", "nguoidung", allUsers);
+                    TrangThai: '1',
+                    NgayTao: toSqlDateTime()
+                });
+                await saveCollectionDataDoc('nguoidung', allUsers);
             }
         }
 
         // 2. Resolve MaThuCung
         // Find if this user already has a pet with this name
-        let currentPetId = "";
         const existingPet = allPets.find(p => p.MaNguoiDung === currentUserId && p.GiongLoai === petName);
+        let currentPetId;
         if (existingPet) {
             currentPetId = existingPet.MaThuCung;
         } else {
             // Create new pet in thucung
-            const maxPetId = allPets.reduce((max, p) => Math.max(max, Number(p.MaThuCung) || 0), 0);
-            currentPetId = (maxPetId + 1).toString();
-            
-            // Map petType standard to Vietnamese
-            let vnPetType = "Khác";
-            if (petType === "dog") vnPetType = "Chó";
-            else if (petType === "cat") vnPetType = "Mèo";
-            else if (petType === "rabbit") vnPetType = "Thỏ";
-            else if (petType && petType.toLowerCase() === "chó") vnPetType = "Chó";
-            else if (petType && petType.toLowerCase() === "mèo") vnPetType = "Mèo";
-            else if (petType && petType.toLowerCase() === "thỏ") vnPetType = "Thỏ";
-
-            const newPet = {
+            currentPetId = nextId(allPets, 'MaThuCung');
+            allPets.push({
                 MaThuCung: currentPetId,
                 MaNguoiDung: currentUserId,
-                LoaiThuCung: vnPetType,
+                LoaiThuCung: toPetTypeVn(petType),
                 GiongLoai: petName,
                 GioiTinh: null,
                 NgaySinh: null,
                 CanNang: null
-            };
-            allPets.push(newPet);
-            await saveCollectionDataDoc("thucung", "thucung", allPets);
+            });
+            await saveCollectionDataDoc('thucung', allPets);
         }
 
         // 3. Create Appointment
-        const maxApptId = allAppointments.reduce((max, a) => {
-            const num = Number(a.MaLichHen || (a.id && a.id.replace('APPT-', ''))) || 0;
-            return Math.max(max, num);
-        }, 0);
-        const nextApptId = (maxApptId + 1).toString();
+        // Lịch hẹn cũ có thể chỉ có id dạng "APPT-<số>" thay vì MaLichHen
+        const nextApptId = nextId(
+            allAppointments,
+            a => a.MaLichHen || (a.id && a.id.replace('APPT-', ''))
+        );
         const randId = Math.floor(1000 + Math.random() * 9000);
-        
-        // Calculate ThoiGianBatDau and ThoiGianKetThuc
-        const startStr = `${date} ${time}:00`;
-        // ThoiGianKetThuc is 1 hour after ThoiGianBatDau
-        let endHour = parseInt(time.split(':')[0]) + 1;
-        const formattedEndHour = endHour < 10 ? `0${endHour}` : `${endHour}`;
-        const endStr = `${date} ${formattedEndHour}:${time.split(':')[1] || '00'}:00`;
 
         const newAppt = {
             id: `APPT-${randId}`,
             customerName,
             customerPhone,
-            customerEmail: customerEmail || "",
+            customerEmail: customerEmail || '',
             address,
             petName,
             petType,
             petAge: parseInt(petAge) || 0,
             services,
             branch,
-            dateTime: `${formattedDate} ${time}`,
+            dateTime: `${toDisplayDate(date)} ${time}`,
             price: Number(price) || 0,
-            notes: notes || "",
+            notes: notes || '',
             status: 'pending',
             createdAt: new Date().toISOString(),
 
@@ -168,78 +169,41 @@ exports.createAppointment = async (req, res) => {
             MaLichHen: nextApptId,
             MaNguoiDung: currentUserId,
             MaThuCung: currentPetId,
-            ThoiGianBatDau: startStr,
-            ThoiGianKetThuc: endStr,
-            TrangThai: "Chờ xác nhận"
+            ThoiGianBatDau: `${date} ${time}:00`,
+            // ThoiGianKetThuc is 1 hour after ThoiGianBatDau
+            ThoiGianKetThuc: `${date} ${addHoursToTime(time)}:00`,
+            TrangThai: toAppointmentStatusVn('pending')
         };
 
         allAppointments.unshift(newAppt); // newest first
-        await saveCollectionDataDoc("lichhen", "lichhen", allAppointments);
+        await saveCollectionDataDoc('lichhen', allAppointments);
 
         // 4. Create Service Details
-        let detailId = allDetails.reduce((max, d) => Math.max(max, Number(d.MaChiTiet) || 0), 0) + 1;
+        let detailId = Number(nextId(allDetails, 'MaChiTiet'));
         const details = services.map(serviceVal => {
-            // Map service string to MaDichVu
-            let maDichVu = "1"; // default: Tắm chó
-            if (serviceVal === "bath") {
-                if (petType === "cat" || (petType && petType.toLowerCase() === "mèo")) {
-                    maDichVu = "2";
-                } else {
-                    maDichVu = "1";
-                }
-            } else if (serviceVal === "grooming") {
-                maDichVu = "3"; // Cắt tỉa lông
-            } else if (serviceVal === "nail") {
-                maDichVu = "3"; // Map to Cắt tỉa lông or default
-            } else if (serviceVal === "spa") {
-                maDichVu = "4"; // Khám sức khỏe / Spa
-            } else if (serviceVal === "ears") {
-                maDichVu = "1";
-            } else if (serviceVal === "teeth") {
-                maDichVu = "1";
-            }
-            
+            const maDichVu = toServiceCode(serviceVal, petType);
             const matchedService = allServices.find(s => s.MaDichVu === maDichVu);
-            const servicePrice = matchedService ? matchedService.Gia : null;
 
             return {
                 MaChiTiet: (detailId++).toString(),
                 MaLichHen: nextApptId,
                 MaDichVu: maDichVu,
-                Gia: servicePrice
+                Gia: matchedService ? matchedService.Gia : null
             };
         });
         allDetails.push(...details);
-        await saveCollectionDataDoc("chitietlichhen", "chitietlichhen", allDetails);
+        await saveCollectionDataDoc('chitietlichhen', allDetails);
 
-        res.status(201).json({
-            success: true,
-            message: "Đặt lịch hẹn thành công!",
-            data: newAppt
-        });
+        sendSuccess(res, { message: 'Đặt lịch hẹn thành công!', data: newAppt }, 201);
     } catch (error) {
-        console.error("Lỗi đặt lịch hẹn:", error);
-        res.status(500).json({
-            success: false,
-            message: "Lỗi kết nối máy chủ!"
-        });
+        sendServerError(res, 'Lỗi đặt lịch hẹn', error, CONNECTION_ERROR);
     }
 };
 
 // Get all appointments
 exports.getAppointments = async (req, res) => {
     try {
-        const lichhenDoc = await getCollectionDataDoc("lichhen", "lichhen");
-        const nguoiDungDoc = await getCollectionDataDoc("nguoidung", "nguoidung");
-        const thuCungDoc = await getCollectionDataDoc("thucung", "thucung");
-        const chitietDoc = await getCollectionDataDoc("chitietlichhen", "chitietlichhen");
-        const dichvuDoc = await getCollectionDataDoc("dichvu", "dichvu");
-
-        const allAppointments = lichhenDoc.data || [];
-        const allUsers = nguoiDungDoc.data || [];
-        const allPets = thuCungDoc.data || [];
-        const allDetails = chitietDoc.data || [];
-        const allServices = dichvuDoc.data || [];
+        const { allAppointments, allUsers, allPets, allDetails, allServices } = await loadAppointmentTables();
 
         // Map and join for compatibility
         const mappedAppointments = allAppointments.map(appt => {
@@ -251,64 +215,37 @@ exports.getAppointments = async (req, res) => {
             // Relational format: MaLichHen, MaNguoiDung, MaThuCung, ThoiGianBatDau, ThoiGianKetThuc, TrangThai
             const user = allUsers.find(u => u.MaNguoiDung === appt.MaNguoiDung);
             const pet = allPets.find(p => p.MaThuCung === appt.MaThuCung);
-            
+
             // Resolve services for this appointment
             const apptDetails = allDetails.filter(d => d.MaLichHen === appt.MaLichHen);
             const serviceIds = apptDetails.map(d => {
-                const s = allServices.find(srv => srv.MaDichVu === d.MaDichVu);
-                if (s) {
-                    if (s.TenDichVu.includes("Tắm")) return "bath";
-                    if (s.TenDichVu.includes("Cắt tỉa")) return "grooming";
-                    if (s.TenDichVu.includes("Khám")) return "spa";
-                }
-                return "bath";
+                const service = allServices.find(srv => srv.MaDichVu === d.MaDichVu);
+                return toServiceName(service && service.TenDichVu);
             });
 
-            // Map status
-            let flatStatus = "pending";
-            if (appt.TrangThai === "Chờ xác nhận") flatStatus = "pending";
-            else if (appt.TrangThai === "Đã xác nhận") flatStatus = "confirmed";
-            else if (appt.TrangThai === "Hoàn thành") flatStatus = "completed";
-            else if (appt.TrangThai === "Đã hủy") flatStatus = "cancelled";
-
-            // DateTime formatting (from ThoiGianBatDau: "YYYY-MM-DD HH:mm:ss" to "DD/MM/YYYY HH:mm")
-            let flatDateTime = appt.ThoiGianBatDau || "";
-            if (flatDateTime && flatDateTime.includes(" ")) {
-                try {
-                    const [dPart, tPart] = flatDateTime.split(" ");
-                    const dSubparts = dPart.split("-");
-                    if (dSubparts.length === 3) {
-                        flatDateTime = `${dSubparts[2]}/${dSubparts[1]}/${dSubparts[0]} ${tPart.substring(0, 5)}`;
-                    }
-                } catch(e) {}
-            }
-
             // Estimate price based on services
-            let calculatedPrice = apptDetails.reduce((sum, d) => {
-                const s = allServices.find(srv => srv.MaDichVu === d.MaDichVu);
-                return sum + (s ? parseFloat(s.Gia) : 0);
-            }, 0);
-            if (calculatedPrice === 0) {
-                calculatedPrice = 150000; // default estimate
-            }
+            const calculatedPrice = apptDetails.reduce((sum, d) => {
+                const service = allServices.find(srv => srv.MaDichVu === d.MaDichVu);
+                return sum + (service ? parseFloat(service.Gia) : 0);
+            }, 0) || 150000; // default estimate
 
             return {
                 id: appt.MaLichHen ? `APPT-${appt.MaLichHen}` : `APPT-${Math.floor(1000 + Math.random() * 9000)}`,
                 customerName: user ? user.TenNguoiDung : `Khách hàng #${appt.MaNguoiDung}`,
-                customerPhone: user ? user.SoDienThoai : "",
-                customerEmail: user ? user.Email : "",
-                address: user ? user.DiaChi : "",
+                customerPhone: user ? user.SoDienThoai : '',
+                customerEmail: user ? user.Email : '',
+                address: user ? user.DiaChi : '',
                 petName: pet ? pet.GiongLoai : `Thú cưng #${appt.MaThuCung}`,
-                petType: pet ? (pet.LoaiThuCung === "Mèo" ? "cat" : pet.LoaiThuCung === "Thỏ" ? "rabbit" : "dog") : "dog",
+                petType: pet ? toPetTypeCode(pet.LoaiThuCung) : 'dog',
                 petAge: 0,
                 services: serviceIds,
-                branch: "branch1",
-                dateTime: flatDateTime,
+                branch: 'branch1',
+                dateTime: toDisplayDateTime(appt.ThoiGianBatDau),
                 price: calculatedPrice,
-                notes: "",
-                status: flatStatus,
+                notes: '',
+                status: toAppointmentStatusCode(appt.TrangThai),
                 createdAt: new Date().toISOString(),
-                
+
                 // Keep relational fields
                 MaLichHen: appt.MaLichHen,
                 MaNguoiDung: appt.MaNguoiDung,
@@ -319,16 +256,9 @@ exports.getAppointments = async (req, res) => {
             };
         });
 
-        res.json({
-            success: true,
-            data: mappedAppointments
-        });
+        sendSuccess(res, { data: mappedAppointments });
     } catch (error) {
-        console.error("Lỗi lấy danh sách lịch hẹn:", error);
-        res.status(500).json({
-            success: false,
-            message: "Lỗi kết nối máy chủ!"
-        });
+        sendServerError(res, 'Lỗi lấy danh sách lịch hẹn', error, CONNECTION_ERROR);
     }
 };
 
@@ -340,53 +270,30 @@ exports.updateAppointmentStatus = async (req, res) => {
 
         const validStatuses = ['pending', 'confirmed', 'completed', 'cancelled'];
         if (!validStatuses.includes(status)) {
-            return res.status(400).json({
-                success: false,
-                message: "Trạng thái không hợp lệ!"
-            });
+            return sendError(res, 400, 'Trạng thái không hợp lệ!');
         }
 
-        const lichhenDoc = await getCollectionDataDoc("lichhen", "lichhen");
-        const allAppointments = lichhenDoc.data || [];
-        
+        const lichhenDoc = await getCollectionDataDoc('lichhen');
+        const allAppointments = lichhenDoc.data;
+
         // Find by id (APPT-XXXX) or MaLichHen
-        const index = allAppointments.findIndex(a => 
-            a.id === id || 
-            a.MaLichHen === id || 
-            `APPT-${a.MaLichHen}` === id
-        );
-
+        const index = findAppointmentIndex(allAppointments, id);
         if (index === -1) {
-            return res.status(404).json({
-                success: false,
-                message: "Không tìm thấy lịch hẹn!"
-            });
+            return sendError(res, 404, 'Không tìm thấy lịch hẹn!');
         }
-
-        // Map status to TrangThai
-        let vnStatus = "Chờ xác nhận";
-        if (status === "pending") vnStatus = "Chờ xác nhận";
-        else if (status === "confirmed") vnStatus = "Đã xác nhận";
-        else if (status === "completed") vnStatus = "Hoàn thành";
-        else if (status === "cancelled") vnStatus = "Đã hủy";
 
         allAppointments[index].status = status;
-        allAppointments[index].TrangThai = vnStatus;
+        allAppointments[index].TrangThai = toAppointmentStatusVn(status);
         allAppointments[index].updatedAt = new Date().toISOString();
-        
-        await saveCollectionDataDoc("lichhen", "lichhen", allAppointments);
 
-        res.json({
-            success: true,
-            message: "Cập nhật trạng thái lịch hẹn thành công!",
+        await saveCollectionDataDoc('lichhen', allAppointments);
+
+        sendSuccess(res, {
+            message: 'Cập nhật trạng thái lịch hẹn thành công!',
             data: allAppointments[index]
         });
     } catch (error) {
-        console.error("Lỗi cập nhật trạng thái lịch hẹn:", error);
-        res.status(500).json({
-            success: false,
-            message: "Lỗi kết nối máy chủ!"
-        });
+        sendServerError(res, 'Lỗi cập nhật trạng thái lịch hẹn', error, CONNECTION_ERROR);
     }
 };
 
@@ -395,45 +302,28 @@ exports.deleteAppointment = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const lichhenDoc = await getCollectionDataDoc("lichhen", "lichhen");
-        const allAppointments = lichhenDoc.data || [];
-        
-        const index = allAppointments.findIndex(a => 
-            a.id === id || 
-            a.MaLichHen === id || 
-            `APPT-${a.MaLichHen}` === id
-        );
+        const lichhenDoc = await getCollectionDataDoc('lichhen');
+        const allAppointments = lichhenDoc.data;
 
+        const index = findAppointmentIndex(allAppointments, id);
         if (index === -1) {
-            return res.status(404).json({
-                success: false,
-                message: "Không tìm thấy lịch hẹn!"
-            });
+            return sendError(res, 404, 'Không tìm thấy lịch hẹn!');
         }
 
-        const deletedAppt = allAppointments[index];
-        const maLichHen = deletedAppt.MaLichHen;
+        const maLichHen = allAppointments[index].MaLichHen;
 
         allAppointments.splice(index, 1);
-        await saveCollectionDataDoc("lichhen", "lichhen", allAppointments);
+        await saveCollectionDataDoc('lichhen', allAppointments);
 
         // Also delete details from chitietlichhen
         if (maLichHen) {
-            const chitietDoc = await getCollectionDataDoc("chitietlichhen", "chitietlichhen");
-            const allDetails = chitietDoc.data || [];
-            const updatedDetails = allDetails.filter(d => d.MaLichHen !== maLichHen);
-            await saveCollectionDataDoc("chitietlichhen", "chitietlichhen", updatedDetails);
+            const chitietDoc = await getCollectionDataDoc('chitietlichhen');
+            const remainingDetails = chitietDoc.data.filter(d => d.MaLichHen !== maLichHen);
+            await saveCollectionDataDoc('chitietlichhen', remainingDetails);
         }
 
-        res.json({
-            success: true,
-            message: "Xóa lịch hẹn thành công!"
-        });
+        sendSuccess(res, { message: 'Xóa lịch hẹn thành công!' });
     } catch (error) {
-        console.error("Lỗi xóa lịch hẹn:", error);
-        res.status(500).json({
-            success: false,
-            message: "Lỗi kết nối máy chủ!"
-        });
+        sendServerError(res, 'Lỗi xóa lịch hẹn', error, CONNECTION_ERROR);
     }
 };

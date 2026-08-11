@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const multer = require('multer');
 const path = require('path');
+const { createImageUpload } = require('../utils/upload');
 const {
     getSanPhams,
     createSanPham,
@@ -16,28 +16,11 @@ const {
     migrateProductData
 } = require('../controllers/sanphamController');
 
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'img/');
-    },
-    filename: function (req, file, cb) {
-        cb(null, file.originalname);
-    }
-});
+const upload = createImageUpload();
 
-const brandStorage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'img/');
-    },
-    filename: function (req, file, cb) {
-        const ext = path.extname(file.originalname);
-        const baseName = (req.body.name || 'brand').trim();
-        cb(null, baseName + ext);
-    }
-});
-
-const upload = multer({ storage });
-const brandUpload = multer({ storage: brandStorage });
+// Logo thương hiệu được lưu theo tên thương hiệu
+const brandUpload = createImageUpload((req, file) =>
+    (req.body.name || 'brand').trim() + path.extname(file.originalname));
 
 router.get('/', getSanPhams);
 router.post('/migrate-data', migrateProductData);

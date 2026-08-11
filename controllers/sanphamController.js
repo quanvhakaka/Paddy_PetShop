@@ -1,5 +1,13 @@
-const mongoose = require('mongoose');
 const SanPham = require('../models/SanPham');
+const {
+    getCollection,
+    findCollectionDataDoc,
+    getModelDataDoc,
+    saveModelDataDoc,
+    nextId
+} = require('../utils/tableDoc');
+const { sendSuccess, sendError, sendServerError } = require('../utils/response');
+const { resolveProductImage, getField, getIntField, getFloatField } = require('../utils/product');
 
 // Hardcoded brand mapping (MaThuongHieu => TenThuongHieu)
 const BRAND_MAP = {
@@ -10,14 +18,48 @@ const BRAND_MAP = {
     '5': 'Me-O'
 };
 
+const PRODUCT_TABLE = 'sanpham';
+
+// Trả về danh sách tra cứu (danh mục / thương hiệu / loại thú cưng), dùng mock khi chưa có dữ liệu
+const respondWithLookup = async (res, colName, mapRow, mockData, context) => {
+    try {
+        const doc = await findCollectionDataDoc(colName);
+        sendSuccess(res, { data: doc && doc.data ? doc.data.map(mapRow) : mockData });
+    } catch (error) {
+        sendServerError(res, context, error);
+    }
+};
+
+// Các field của sản phẩm dùng chung cho thêm và sửa (existing dùng làm giá trị mặc định khi sửa)
+const buildProductFields = (data, file, existing = {}) => ({
+    TenSanPham: data.title,
+    Gia: data.price,
+    HinhAnh: file ? file.filename : (data.img ? data.img.replace(/^img\//, '') : (existing.HinhAnh || '')),
+    MaDanhMuc: data.type,
+    MaLoaiThuCung: data.category,
+    ThuongHieuId: data.brand,
+    MaThuongHieu: data.brand,
+    MoTa: data.MoTa || data.mota || existing.MoTa || '',
+    SoLuongTon: parseInt(data.SoLuongTon) || 0,
+    XuatXu: data.XuatXu || data.xuatxu || existing.XuatXu || '',
+    ThanhPhan: data.ThanhPhan || data.thanhphan || existing.ThanhPhan || '',
+    HuongDanSuDung: data.HuongDanSuDung || data.huongdansudung || existing.HuongDanSuDung || '',
+    TrangThai: parseInt(data.TrangThai) || 1,
+    // Keep legacy fields for frontend
+    oldPrice: data.oldPrice,
+    tagSale: data.tagSale,
+    type: data.type,
+    category: data.category,
+    UpdatedAt: new Date().toISOString()
+});
+
 const getSanPhams = async (req, res) => {
     try {
         // Lấy document chứa mảng data từ export
-        const sanPhamsDoc = await SanPham.findOne({ type: "table", name: "sanpham" });
-        
+        const sanPhamsDoc = await SanPham.findOne({ type: "table", name: PRODUCT_TABLE });
+
         // Lấy danh mục để map tên loại sản phẩm
-        const danhMucCol = mongoose.connection.db.collection('danhmuc');
-        const dmDoc = await danhMucCol.findOne({ type: "table", name: "danhmuc" });
+        const dmDoc = await findCollectionDataDoc('danhmuc');
         const dmMap = {};
         if (dmDoc && dmDoc.data) {
             dmDoc.data.forEach(dm => {
@@ -32,26 +74,6 @@ const getSanPhams = async (req, res) => {
             products = sanPhamsDoc.data;
             // Map dữ liệu để khớp với định dạng hiển thị của frontend
             products = products.map(p => {
-                // Helper function để lấy giá trị từ nhiều tên field khác nhau
-                const getField = (obj, ...fieldNames) => {
-                    for (let field of fieldNames) {
-                        if (obj && obj[field] !== undefined && obj[field] !== null && obj[field] !== '') {
-                            return obj[field];
-                        }
-                    }
-                    return '';
-                };
-                
-                const getIntField = (obj, ...fieldNames) => {
-                    const val = getField(obj, ...fieldNames);
-                    return parseInt(val) || 0;
-                };
-                
-                const getFloatField = (obj, ...fieldNames) => {
-                    const val = getField(obj, ...fieldNames);
-                    return parseFloat(val) || 0;
-                };
-                
                 // Xác định thương hiệu trước để hỗ trợ phân loại chó/mèo
                 const maThuongHieu = getField(p, 'MaThuongHieu', 'ThuongHieuId');
                 let brand = getField(p, 'ThuongHieuId', 'brand');
@@ -110,7 +132,7 @@ const getSanPhams = async (req, res) => {
                     id: getIntField(p, 'MaSanPham', 'id'),
                     title: getField(p, 'TenSanPham', 'title') || 'Sản phẩm không tên',
                     price: getFloatField(p, 'Gia', 'price'),
-                    img: (p.HinhAnh ? `img/${p.HinhAnh}` : (p.img || "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500&auto=format&fit=crop&q=80")),
+                    img: resolveProductImage(p, "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500&auto=format&fit=crop&q=80"),
                     rating: getFloatField(p, 'rating') || 5,
                     sold: getIntField(p, 'sold') || 0,
                     category: category,
@@ -142,70 +164,41 @@ const getSanPhams = async (req, res) => {
             });
         }
 
-        res.status(200).json({
-            success: true,
-            count: products.length,
-            data: products
-        });
+        sendSuccess(res, { count: products.length, data: products });
     } catch (error) {
-        console.error("Lỗi lấy sản phẩm:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi lấy sản phẩm', error);
     }
 };
 
 const createSanPham = async (req, res) => {
     try {
-        let sanPhamsDoc = await SanPham.findOne({ type: "table", name: "sanpham" });
-        if (!sanPhamsDoc) {
-            sanPhamsDoc = new SanPham({ type: "table", name: "sanpham", database: "shopthucung", data: [] });
-        }
-
+        const sanPhamsDoc = await getModelDataDoc(SanPham, PRODUCT_TABLE);
         const data = req.body;
-        
+
         // Generate new ID if not provided
         let newId = data.id;
         if (!newId) {
-            const maxId = sanPhamsDoc.data.length > 0 
-                ? Math.max(...sanPhamsDoc.data.map(p => parseInt(p.MaSanPham) || p.id || 0)) 
+            const maxId = sanPhamsDoc.data.length > 0
+                ? Math.max(...sanPhamsDoc.data.map(p => parseInt(p.MaSanPham) || p.id || 0))
                 : 300;
             newId = maxId >= 300 ? maxId + 1 : 301;
         }
 
         const newProduct = {
             MaSanPham: newId.toString(),
-            TenSanPham: data.title,
-            Gia: data.price,
-            HinhAnh: req.file ? req.file.filename : (data.img ? data.img.replace(/^img\//, '') : ''),
-            MaDanhMuc: data.type,
-            MaLoaiThuCung: data.category,
-            ThuongHieuId: data.brand,
-            MaThuongHieu: data.brand,
-            MoTa: data.MoTa || data.mota || '',
-            SoLuongTon: parseInt(data.SoLuongTon) || 0,
-            XuatXu: data.XuatXu || data.xuatxu || '',
-            ThanhPhan: data.ThanhPhan || data.thanhphan || '',
-            HuongDanSuDung: data.HuongDanSuDung || data.huongdansudung || '',
-            TrangThai: parseInt(data.TrangThai) || 1,
-            // Keep legacy fields for frontend
-            oldPrice: data.oldPrice,
+            ...buildProductFields(data, req.file),
             sold: parseInt(data.sold) || 0,
             rating: parseFloat(data.rating) || 5,
-            tagSale: data.tagSale,
-            type: data.type,
-            category: data.category,
             id: newId,
-            CreatedAt: new Date().toISOString(),
-            UpdatedAt: new Date().toISOString()
+            CreatedAt: new Date().toISOString()
         };
 
         sanPhamsDoc.data.push(newProduct);
-        sanPhamsDoc.markModified('data');
-        await sanPhamsDoc.save();
+        await saveModelDataDoc(sanPhamsDoc);
 
-        res.status(201).json({ success: true, message: 'Thêm sản phẩm thành công', data: newProduct });
+        sendSuccess(res, { message: 'Thêm sản phẩm thành công', data: newProduct }, 201);
     } catch (error) {
-        console.error("Lỗi thêm sản phẩm:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi thêm sản phẩm', error);
     }
 };
 
@@ -214,48 +207,30 @@ const updateSanPham = async (req, res) => {
         const id = parseInt(req.params.id);
         const data = req.body;
 
-        let sanPhamsDoc = await SanPham.findOne({ type: "table", name: "sanpham" });
+        const sanPhamsDoc = await SanPham.findOne({ type: "table", name: PRODUCT_TABLE });
         if (!sanPhamsDoc || !sanPhamsDoc.data) {
-            return res.status(404).json({ success: false, message: 'Không tìm thấy sản phẩm' });
+            return sendError(res, 404, 'Không tìm thấy sản phẩm');
         }
 
         const index = sanPhamsDoc.data.findIndex(p => (parseInt(p.MaSanPham) || p.id) === id);
         if (index === -1) {
-            return res.status(404).json({ success: false, message: 'Không tìm thấy sản phẩm' });
+            return sendError(res, 404, 'Không tìm thấy sản phẩm');
         }
 
+        const existing = sanPhamsDoc.data[index];
         sanPhamsDoc.data[index] = {
-            ...sanPhamsDoc.data[index],
-            TenSanPham: data.title,
-            Gia: data.price,
-            HinhAnh: req.file ? req.file.filename : (data.img ? data.img.replace(/^img\//, '') : sanPhamsDoc.data[index].HinhAnh),
-            MaDanhMuc: data.type,
-            MaLoaiThuCung: data.category,
-            ThuongHieuId: data.brand,
-            MaThuongHieu: data.brand,
-            MoTa: data.MoTa || data.mota || sanPhamsDoc.data[index].MoTa || '',
-            SoLuongTon: parseInt(data.SoLuongTon) || 0,
-            XuatXu: data.XuatXu || data.xuatxu || sanPhamsDoc.data[index].XuatXu || '',
-            ThanhPhan: data.ThanhPhan || data.thanhphan || sanPhamsDoc.data[index].ThanhPhan || '',
-            HuongDanSuDung: data.HuongDanSuDung || data.huongdansudung || sanPhamsDoc.data[index].HuongDanSuDung || '',
-            TrangThai: parseInt(data.TrangThai) || 1,
-            oldPrice: data.oldPrice,
-            sold: data.sold !== undefined ? data.sold : sanPhamsDoc.data[index].sold,
-            rating: data.rating !== undefined ? data.rating : sanPhamsDoc.data[index].rating,
-            tagSale: data.tagSale,
-            type: data.type,
-            category: data.category,
-            id: id,
-            UpdatedAt: new Date().toISOString()
+            ...existing,
+            ...buildProductFields(data, req.file, existing),
+            sold: data.sold !== undefined ? data.sold : existing.sold,
+            rating: data.rating !== undefined ? data.rating : existing.rating,
+            id: id
         };
 
-        sanPhamsDoc.markModified('data');
-        await sanPhamsDoc.save();
+        await saveModelDataDoc(sanPhamsDoc);
 
-        res.status(200).json({ success: true, message: 'Cập nhật sản phẩm thành công', data: sanPhamsDoc.data[index] });
+        sendSuccess(res, { message: 'Cập nhật sản phẩm thành công', data: sanPhamsDoc.data[index] }, 200);
     } catch (error) {
-        console.error("Lỗi cập nhật sản phẩm:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi cập nhật sản phẩm', error);
     }
 };
 
@@ -263,55 +238,41 @@ const deleteSanPham = async (req, res) => {
     try {
         const id = parseInt(req.params.id);
 
-        let sanPhamsDoc = await SanPham.findOne({ type: "table", name: "sanpham" });
+        const sanPhamsDoc = await SanPham.findOne({ type: "table", name: PRODUCT_TABLE });
         if (!sanPhamsDoc || !sanPhamsDoc.data) {
-            return res.status(404).json({ success: false, message: 'Không tìm thấy sản phẩm' });
+            return sendError(res, 404, 'Không tìm thấy sản phẩm');
         }
 
         const initialLength = sanPhamsDoc.data.length;
         sanPhamsDoc.data = sanPhamsDoc.data.filter(p => (parseInt(p.MaSanPham) || p.id) !== id);
 
         if (sanPhamsDoc.data.length === initialLength) {
-            return res.status(404).json({ success: false, message: 'Không tìm thấy sản phẩm' });
+            return sendError(res, 404, 'Không tìm thấy sản phẩm');
         }
 
-        sanPhamsDoc.markModified('data');
-        await sanPhamsDoc.save();
+        await saveModelDataDoc(sanPhamsDoc);
 
-        res.status(200).json({ success: true, message: 'Xóa sản phẩm thành công' });
+        sendSuccess(res, { message: 'Xóa sản phẩm thành công' }, 200);
     } catch (error) {
-        console.error("Lỗi xóa sản phẩm:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi xóa sản phẩm', error);
     }
 };
 
-const getDanhMucs = async (req, res) => {
-    try {
-        const danhMucCol = mongoose.connection.db.collection('danhmuc');
-        const doc = await danhMucCol.findOne({ type: "table", name: "danhmuc" });
-        
-        let data = [];
-        if (doc && doc.data) {
-            data = doc.data.map(dm => ({
-                id: dm.MaDanhMuc,
-                name: dm.TenDanhMuc,
-                MaLoaiThuCung: dm.MaLoaiThuCung
-            }));
-        } else {
-            // Mock data if not found
-            data = [
-                { id: "1", name: "Thức ăn hạt của chó", MaLoaiThuCung: "1" },
-                { id: "2", name: "Thức ăn hạt của mèo", MaLoaiThuCung: "2" },
-                { id: "3", name: "Bánh thưởng mèo", MaLoaiThuCung: "2" },
-                { id: "4", name: "Đồ chơi của mèo", MaLoaiThuCung: "2" }
-            ];
-        }
-        res.status(200).json({ success: true, data: data });
-    } catch (error) {
-        console.error("Lỗi getDanhMucs:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
-    }
-};
+// Mock data if not found
+const DANH_MUC_MOCK = [
+    { id: "1", name: "Thức ăn hạt của chó", MaLoaiThuCung: "1" },
+    { id: "2", name: "Thức ăn hạt của mèo", MaLoaiThuCung: "2" },
+    { id: "3", name: "Bánh thưởng mèo", MaLoaiThuCung: "2" },
+    { id: "4", name: "Đồ chơi của mèo", MaLoaiThuCung: "2" }
+];
+
+const getDanhMucs = (req, res) => respondWithLookup(
+    res,
+    'danhmuc',
+    dm => ({ id: dm.MaDanhMuc, name: dm.TenDanhMuc, MaLoaiThuCung: dm.MaLoaiThuCung }),
+    DANH_MUC_MOCK,
+    'Lỗi getDanhMucs'
+);
 
 const BRAND_LOGO_MAP = {
     'Royal Canin': 'Royal Canin.png',
@@ -329,91 +290,56 @@ const resolveBrandLogo = (th) => {
     return '';
 };
 
-const getThuongHieus = async (req, res) => {
-    try {
-        const thuongHieuCol = mongoose.connection.db.collection('thuonghieu');
-        const doc = await thuongHieuCol.findOne({ type: "table", name: "thuonghieu" });
-        
-        let data = [];
-        if (doc && doc.data) {
-            data = doc.data.map(th => ({
-                id: th.MaThuongHieu || th.TenThuongHieu,
-                name: th.TenThuongHieu,
-                logo: resolveBrandLogo(th)
-            }));
-        } else {
-            data = [
-                { id: "1", name: "Royal Canin", logo: "img/Royal Canin.png" },
-                { id: "2", name: "Pedigree", logo: "img/Pedigree.jpg" },
-                { id: "3", name: "Whiskas", logo: "img/Whiskas.png" },
-                { id: "4", name: "Catsrang", logo: "img/Catsrang.jpg" },
-                { id: "5", name: "Me-O", logo: "img/Me-O.jpg" }
-            ];
-        }
-        res.status(200).json({ success: true, data: data });
-    } catch (error) {
-        console.error("Lỗi getThuongHieus:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
-    }
-};
+const THUONG_HIEU_MOCK = Object.entries(BRAND_MAP).map(([id, name]) => ({
+    id,
+    name,
+    logo: `img/${BRAND_LOGO_MAP[name]}`
+}));
 
-const getLoaiThuCungs = async (req, res) => {
-    try {
-        const loaiThuCungCol = mongoose.connection.db.collection('loaithucung');
-        const doc = await loaiThuCungCol.findOne({ type: "table", name: "loaithucung" });
-        
-        let data = [];
-        if (doc && doc.data) {
-            data = doc.data.map(ltc => ({
-                id: ltc.MaLoaiThuCung,
-                name: ltc.TenLoaiThuCung
-            }));
-        } else {
-            // Mock data if not found
-            data = [
-                { id: "1", name: "Chó" },
-                { id: "2", name: "Mèo" }
-            ];
-        }
-        res.status(200).json({ success: true, data: data });
-    } catch (error) {
-        console.error("Lỗi getLoaiThuCungs:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
-    }
-};
+const getThuongHieus = (req, res) => respondWithLookup(
+    res,
+    'thuonghieu',
+    th => ({
+        id: th.MaThuongHieu || th.TenThuongHieu,
+        name: th.TenThuongHieu,
+        logo: resolveBrandLogo(th)
+    }),
+    THUONG_HIEU_MOCK,
+    'Lỗi getThuongHieus'
+);
 
-const getThuongHieuCollection = async () => {
-    const col = mongoose.connection.db.collection('thuonghieu');
-    let doc = await col.findOne({ type: 'table', name: 'thuonghieu' });
-    if (!doc) {
-        const empty = { type: 'table', name: 'thuonghieu', database: 'shopthucung', data: [] };
-        const result = await col.insertOne(empty);
-        doc = { ...empty, _id: result.insertedId };
-    }
-    if (!doc.data) doc.data = [];
-    return { col, doc };
-};
+// Mock data if not found
+const LOAI_THU_CUNG_MOCK = [
+    { id: "1", name: "Chó" },
+    { id: "2", name: "Mèo" }
+];
+
+const getLoaiThuCungs = (req, res) => respondWithLookup(
+    res,
+    'loaithucung',
+    ltc => ({ id: ltc.MaLoaiThuCung, name: ltc.TenLoaiThuCung }),
+    LOAI_THU_CUNG_MOCK,
+    'Lỗi getLoaiThuCungs'
+);
+
+const getThuongHieuCollection = () => getCollection('thuonghieu');
 
 const createThuongHieu = async (req, res) => {
     try {
         const name = (req.body.name || '').trim();
         if (!name) {
-            return res.status(400).json({ success: false, message: 'Tên thương hiệu không được để trống' });
+            return sendError(res, 400, 'Tên thương hiệu không được để trống');
         }
 
         const { col, doc } = await getThuongHieuCollection();
         const data = doc.data;
 
         if (data.some(th => (th.TenThuongHieu || '').toLowerCase() === name.toLowerCase())) {
-            return res.status(400).json({ success: false, message: 'Thương hiệu đã tồn tại' });
+            return sendError(res, 400, 'Thương hiệu đã tồn tại');
         }
 
-        const maxId = data.length > 0
-            ? Math.max(...data.map(t => parseInt(t.MaThuongHieu) || 0))
-            : 0;
-        const newId = (maxId + 1).toString();
         const newBrand = {
-            MaThuongHieu: newId,
+            MaThuongHieu: nextId(data, 'MaThuongHieu'),
             TenThuongHieu: name,
             Logo: req.file ? req.file.filename : ''
         };
@@ -421,10 +347,9 @@ const createThuongHieu = async (req, res) => {
         data.push(newBrand);
         await col.updateOne({ _id: doc._id }, { $set: { data } });
 
-        res.status(201).json({ success: true, message: 'Thêm thương hiệu thành công', data: newBrand });
+        sendSuccess(res, { message: 'Thêm thương hiệu thành công', data: newBrand }, 201);
     } catch (error) {
-        console.error('Lỗi createThuongHieu:', error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi createThuongHieu', error);
     }
 };
 
@@ -433,20 +358,20 @@ const updateThuongHieu = async (req, res) => {
         const id = req.params.id;
         const name = (req.body.name || '').trim();
         if (!name) {
-            return res.status(400).json({ success: false, message: 'Tên thương hiệu không được để trống' });
+            return sendError(res, 400, 'Tên thương hiệu không được để trống');
         }
 
         const { col, doc } = await getThuongHieuCollection();
         const index = doc.data.findIndex(th => th.MaThuongHieu?.toString() === id.toString());
         if (index === -1) {
-            return res.status(404).json({ success: false, message: 'Không tìm thấy thương hiệu' });
+            return sendError(res, 404, 'Không tìm thấy thương hiệu');
         }
 
         const duplicate = doc.data.some(
             (th, i) => i !== index && (th.TenThuongHieu || '').toLowerCase() === name.toLowerCase()
         );
         if (duplicate) {
-            return res.status(400).json({ success: false, message: 'Thương hiệu đã tồn tại' });
+            return sendError(res, 400, 'Thương hiệu đã tồn tại');
         }
 
         const oldName = doc.data[index].TenThuongHieu;
@@ -460,7 +385,7 @@ const updateThuongHieu = async (req, res) => {
 
         // Cập nhật tên thương hiệu trong sản phẩm nếu đổi tên
         if (oldName !== name) {
-            const sanPhamsDoc = await SanPham.findOne({ type: 'table', name: 'sanpham' });
+            const sanPhamsDoc = await SanPham.findOne({ type: 'table', name: PRODUCT_TABLE });
             if (sanPhamsDoc && sanPhamsDoc.data) {
                 sanPhamsDoc.data = sanPhamsDoc.data.map(p => {
                     const brandFields = [p.MaThuongHieu, p.ThuongHieuId, p.brand];
@@ -474,15 +399,13 @@ const updateThuongHieu = async (req, res) => {
                     }
                     return p;
                 });
-                sanPhamsDoc.markModified('data');
-                await sanPhamsDoc.save();
+                await saveModelDataDoc(sanPhamsDoc);
             }
         }
 
-        res.status(200).json({ success: true, message: 'Cập nhật thương hiệu thành công', data: doc.data[index] });
+        sendSuccess(res, { message: 'Cập nhật thương hiệu thành công', data: doc.data[index] }, 200);
     } catch (error) {
-        console.error('Lỗi updateThuongHieu:', error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi updateThuongHieu', error);
     }
 };
 
@@ -492,10 +415,10 @@ const deleteThuongHieu = async (req, res) => {
         const { col, doc } = await getThuongHieuCollection();
         const brand = doc.data.find(th => th.MaThuongHieu?.toString() === id.toString());
         if (!brand) {
-            return res.status(404).json({ success: false, message: 'Không tìm thấy thương hiệu' });
+            return sendError(res, 404, 'Không tìm thấy thương hiệu');
         }
 
-        const sanPhamsDoc = await SanPham.findOne({ type: 'table', name: 'sanpham' });
+        const sanPhamsDoc = await SanPham.findOne({ type: 'table', name: PRODUCT_TABLE });
         if (sanPhamsDoc && sanPhamsDoc.data) {
             const inUse = sanPhamsDoc.data.some(p =>
                 p.MaThuongHieu === brand.TenThuongHieu ||
@@ -504,29 +427,25 @@ const deleteThuongHieu = async (req, res) => {
                 p.brand === brand.TenThuongHieu
             );
             if (inUse) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Không thể xóa: thương hiệu đang được sử dụng bởi sản phẩm'
-                });
+                return sendError(res, 400, 'Không thể xóa: thương hiệu đang được sử dụng bởi sản phẩm');
             }
         }
 
         const newData = doc.data.filter(th => th.MaThuongHieu?.toString() !== id.toString());
         await col.updateOne({ _id: doc._id }, { $set: { data: newData } });
 
-        res.status(200).json({ success: true, message: 'Xóa thương hiệu thành công' });
+        sendSuccess(res, { message: 'Xóa thương hiệu thành công' }, 200);
     } catch (error) {
-        console.error('Lỗi deleteThuongHieu:', error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi deleteThuongHieu', error);
     }
 };
 
 // Migrate/Update data với các field mới
 const migrateProductData = async (req, res) => {
     try {
-        let sanPhamsDoc = await SanPham.findOne({ type: "table", name: "sanpham" });
+        const sanPhamsDoc = await SanPham.findOne({ type: "table", name: PRODUCT_TABLE });
         if (!sanPhamsDoc || !sanPhamsDoc.data) {
-            return res.status(404).json({ success: false, message: 'Không tìm thấy dữ liệu sản phẩm' });
+            return sendError(res, 404, 'Không tìm thấy dữ liệu sản phẩm');
         }
 
         // Update tất cả các sản phẩm với các field mới
@@ -542,17 +461,14 @@ const migrateProductData = async (req, res) => {
             UpdatedAt: new Date().toISOString()
         }));
 
-        sanPhamsDoc.markModified('data');
-        await sanPhamsDoc.save();
+        await saveModelDataDoc(sanPhamsDoc);
 
-        res.status(200).json({ 
-            success: true, 
-            message: `Đã cập nhật ${sanPhamsDoc.data.length} sản phẩm với các field mới`, 
-            count: sanPhamsDoc.data.length 
+        sendSuccess(res, {
+            message: `Đã cập nhật ${sanPhamsDoc.data.length} sản phẩm với các field mới`,
+            count: sanPhamsDoc.data.length
         });
     } catch (error) {
-        console.error("Lỗi migrate data:", error);
-        res.status(500).json({ success: false, message: 'Lỗi server' });
+        sendServerError(res, 'Lỗi migrate data', error);
     }
 };
 
