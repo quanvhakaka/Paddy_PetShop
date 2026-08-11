@@ -201,6 +201,9 @@ class FormValidator {
                 }
                 // Success! Set session
                 localStorage.setItem('currentUser', JSON.stringify(result.user));
+                if (result.token) {
+                    window.authToken.set(result.token);
+                }
                 getToast().show(`Xin chào ${result.user.fullName}, Đăng nhập thành công!`, "success");
                 // Phân quyền: nếu roleId là 1 thì vào trang Admin, 2 vào trang chủ
                 setTimeout(() => {

@@ -6,9 +6,10 @@ const {
     getProductReviews,
     getUserReviews
 } = require('../controllers/danhGiaController');
+const { requireAuth, requireSelfOrAdmin } = require('../utils/auth');
 
-router.post('/', createReview);
+router.post('/', requireAuth, createReview);
 router.get('/product/:productId', getProductReviews);
-router.get('/user/:userId', getUserReviews);
+router.get('/user/:userId', requireSelfOrAdmin('userId'), getUserReviews);
 
 module.exports = router;
