@@ -21,10 +21,27 @@ const saveCollectionDataDoc = async (colName, typeName, data) => {
 
 exports.createReview = async (req, res) => {
     try {
-        const { userId, userName, productId, rating, noiDung, orderId } = req.body;
+        const { productId, rating, noiDung, orderId } = req.body;
+        // Danh tính lấy từ token để không cho phép đánh giá thay người khác
+        const userId = req.user.id;
 
-        if (!userId || !productId || !rating || !noiDung || !orderId) {
+        if (!productId || !rating || !noiDung || !orderId) {
             return res.status(400).json({ success: false, message: 'Thiếu thông tin đánh giá!' });
+        }
+
+        const ratingValue = Number(rating);
+        if (!Number.isInteger(ratingValue) || ratingValue < 1 || ratingValue > 5) {
+            return res.status(400).json({ success: false, message: 'Số sao đánh giá không hợp lệ!' });
+        }
+        if (typeof noiDung !== 'string' || noiDung.trim().length === 0 || noiDung.length > 2000) {
+            return res.status(400).json({ success: false, message: 'Nội dung đánh giá không hợp lệ!' });
+        }
+
+        // Chỉ cho phép đánh giá đơn hàng của chính mình
+        const donHangDoc = await getCollectionDataDoc("donhang", "donhang");
+        const order = (donHangDoc.data || []).find(o => o.MaDonHang === orderId.toString());
+        if (!order || order.MaNguoiDung !== userId.toString()) {
+            return res.status(403).json({ success: false, message: 'Bạn không thể đánh giá đơn hàng này!' });
         }
 
         const dgDoc = await getCollectionDataDoc("danhgiasanpham", "danhgiasanpham");
@@ -44,8 +61,8 @@ exports.createReview = async (req, res) => {
             MaDanhGia: nextDgId,
             MaNguoiDung: userId.toString(),
             MaSanPham: productId.toString(),
-            SoSao: rating.toString(),
-            NoiDung: noiDung,
+            SoSao: ratingValue.toString(),
+            NoiDung: noiDung.trim(),
             MaDonHang: orderId.toString(), // Include MaDonHang to prevent multiple reviews for the same order item
             NgayDanhGia: new Date().toISOString().replace('T', ' ').substring(0, 19)
         };

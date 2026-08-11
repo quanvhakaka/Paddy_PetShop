@@ -1,10 +1,49 @@
 const NguoiDung = require('../models/NguoiDung');
+const {
+    createToken,
+    hashPassword,
+    verifyPassword,
+    isHashedPassword
+} = require('../utils/auth');
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_REGEX = /^0\d{9,10}$/;
+const MIN_PASSWORD_LENGTH = 8;
+
+const asString = (value) => (typeof value === 'string' ? value.trim() : '');
+
+const buildSession = (user) => ({
+    id: user.MaNguoiDung,
+    fullName: user.TenNguoiDung,
+    email: user.Email,
+    phone: user.SoDienThoai,
+    roleId: user.MaVaiTro
+});
 
 // Đăng ký tài khoản
 const register = async (req, res) => {
     try {
-        const { fullName, email, phone, password } = req.body;
-        
+        const fullName = asString(req.body.fullName);
+        const email = asString(req.body.email).toLowerCase();
+        const phone = asString(req.body.phone);
+        const password = typeof req.body.password === 'string' ? req.body.password : '';
+
+        if (!fullName || fullName.length > 100) {
+            return res.status(400).json({ success: false, message: 'Họ tên không hợp lệ!' });
+        }
+        if (!EMAIL_REGEX.test(email) || email.length > 254) {
+            return res.status(400).json({ success: false, message: 'Email không hợp lệ!' });
+        }
+        if (!PHONE_REGEX.test(phone)) {
+            return res.status(400).json({ success: false, message: 'Số điện thoại không hợp lệ!' });
+        }
+        if (password.length < MIN_PASSWORD_LENGTH || password.length > 128) {
+            return res.status(400).json({
+                success: false,
+                message: `Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự!`
+            });
+        }
+
         let nguoiDungDoc = await NguoiDung.findOne({ type: "table", name: "nguoidung" });
         if (!nguoiDungDoc) {
             // Khởi tạo nếu chưa có
@@ -12,7 +51,7 @@ const register = async (req, res) => {
         }
 
         // Kiểm tra email tồn tại
-        const exists = nguoiDungDoc.data.find(u => u.Email === email);
+        const exists = nguoiDungDoc.data.find(u => (u.Email || '').toLowerCase() === email);
         if (exists) {
             return res.status(400).json({ success: false, message: 'Email này đã được sử dụng!' });
         }
@@ -22,9 +61,9 @@ const register = async (req, res) => {
         const newUser = {
             MaNguoiDung: newId,
             TenNguoiDung: fullName,
-            MaVaiTro: "2", // 2 là khách hàng (mặc định)
+            MaVaiTro: "2", // 2 là khách hàng (mặc định), chỉ admin mới được nâng quyền
             Email: email,
-            MatKhau: password,
+            MatKhau: await hashPassword(password),
             SoDienThoai: phone,
             DiaChi: "",
             AnhDaiDien: null,
@@ -47,35 +86,55 @@ const register = async (req, res) => {
 // Đăng nhập
 const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const identifier = asString(req.body.email).toLowerCase();
+        const password = typeof req.body.password === 'string' ? req.body.password : '';
+
+        if (!identifier || !password) {
+            return res.status(400).json({ success: false, message: 'Vui lòng nhập email và mật khẩu!' });
+        }
 
         const nguoiDungDoc = await NguoiDung.findOne({ type: "table", name: "nguoidung" });
         if (!nguoiDungDoc || !nguoiDungDoc.data) {
-            return res.status(404).json({ success: false, message: 'Tài khoản không tồn tại!' });
+            return res.status(401).json({ success: false, message: 'Email hoặc mật khẩu không chính xác!' });
         }
 
-        const user = nguoiDungDoc.data.find(u => 
-            (u.Email === email || u.SoDienThoai === email)
+        const userIndex = nguoiDungDoc.data.findIndex(u =>
+            (u.Email || '').toLowerCase() === identifier || u.SoDienThoai === identifier
         );
+        const user = userIndex === -1 ? null : nguoiDungDoc.data[userIndex];
 
         if (!user) {
-            return res.status(404).json({ success: false, message: 'Tài khoản không tồn tại!' });
+            return res.status(401).json({ success: false, message: 'Email hoặc mật khẩu không chính xác!' });
         }
 
-        if (user.MatKhau !== password) {
-            return res.status(401).json({ success: false, message: 'Mật khẩu không chính xác!' });
-        }
-
-        res.status(200).json({ 
-            success: true, 
-            message: 'Đăng nhập thành công',
-            user: {
-                id: user.MaNguoiDung,
-                fullName: user.TenNguoiDung,
-                email: user.Email,
-                phone: user.SoDienThoai,
-                roleId: user.MaVaiTro // Dùng để phân biệt admin/user
+        let passwordOk;
+        if (isHashedPassword(user.MatKhau)) {
+            passwordOk = await verifyPassword(password, user.MatKhau);
+        } else {
+            // Tài khoản cũ lưu mật khẩu dạng plaintext: xác thực rồi nâng cấp sang hash
+            passwordOk = user.MatKhau === password;
+            if (passwordOk) {
+                nguoiDungDoc.data[userIndex].MatKhau = await hashPassword(password);
+                nguoiDungDoc.markModified('data');
+                await nguoiDungDoc.save();
             }
+        }
+
+        if (!passwordOk) {
+            return res.status(401).json({ success: false, message: 'Email hoặc mật khẩu không chính xác!' });
+        }
+
+        if (user.TrangThai === "0") {
+            return res.status(403).json({ success: false, message: 'Tài khoản đã bị khóa!' });
+        }
+
+        const session = buildSession(user);
+
+        res.status(200).json({
+            success: true,
+            message: 'Đăng nhập thành công',
+            token: createToken({ id: session.id, roleId: session.roleId }),
+            user: session
         });
     } catch (error) {
         console.error("Lỗi đăng nhập:", error);
@@ -107,7 +166,11 @@ const getUsers = async (req, res) => {
 const updateUserRole = async (req, res) => {
     try {
         const userId = req.params.id;
-        const { roleId } = req.body; // "1" for Admin, "2" for User (Khách hàng)
+        const roleId = asString(req.body.roleId) || String(req.body.roleId ?? '');
+
+        if (roleId !== "1" && roleId !== "2") {
+            return res.status(400).json({ success: false, message: 'Vai trò không hợp lệ' });
+        }
 
         let nguoiDungDoc = await NguoiDung.findOne({ type: "table", name: "nguoidung" });
         if (!nguoiDungDoc || !nguoiDungDoc.data) {
@@ -119,7 +182,7 @@ const updateUserRole = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
         }
 
-        nguoiDungDoc.data[userIndex].MaVaiTro = roleId.toString();
+        nguoiDungDoc.data[userIndex].MaVaiTro = roleId;
         nguoiDungDoc.markModified('data');
         await nguoiDungDoc.save();
 

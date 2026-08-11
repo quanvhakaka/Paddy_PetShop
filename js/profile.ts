@@ -113,6 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     'currentUser'
                 );
 
+                (window as any).authToken.clear();
+
                 setTimeout(() => {
 
                     window.location.href =

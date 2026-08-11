@@ -6,10 +6,11 @@ const {
     updateAppointmentStatus,
     deleteAppointment
 } = require('../controllers/lichHenController');
+const { requireAdmin } = require('../utils/auth');
 
 router.post('/', createAppointment);
-router.get('/', getAppointments);
-router.put('/:id/status', updateAppointmentStatus);
-router.delete('/:id', deleteAppointment);
+router.get('/', requireAdmin, getAppointments);
+router.put('/:id/status', requireAdmin, updateAppointmentStatus);
+router.delete('/:id', requireAdmin, deleteAppointment);
 
 module.exports = router;

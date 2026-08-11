@@ -187,7 +187,30 @@ exports.getOrdersByUser = async (req, res) => {
 
 exports.createOrder = async (req, res) => {
     try {
-        const { userId, sanPham, tongTien, diaChi, soDienThoai, phuongThucThanhToan } = req.body;
+        const { sanPham, diaChi, soDienThoai, phuongThucThanhToan } = req.body;
+        // Danh tính luôn lấy từ token, không tin userId do client gửi
+        const userId = req.user ? req.user.id : "guest";
+
+        if (!Array.isArray(sanPham) || sanPham.length === 0 || sanPham.length > 100) {
+            return res.status(400).json({ success: false, message: 'Giỏ hàng không hợp lệ!' });
+        }
+        const items = sanPham.map(sp => ({
+            id: sp && sp.id !== undefined ? String(sp.id) : '',
+            soLuong: Number(sp && sp.soLuong),
+            gia: Number(sp && sp.gia)
+        }));
+        const invalidItem = items.some(sp =>
+            !sp.id ||
+            !Number.isInteger(sp.soLuong) || sp.soLuong < 1 || sp.soLuong > 1000 ||
+            !Number.isFinite(sp.gia) || sp.gia < 0
+        );
+        if (invalidItem) {
+            return res.status(400).json({ success: false, message: 'Sản phẩm trong giỏ hàng không hợp lệ!' });
+        }
+        const total = items.reduce((sum, sp) => sum + sp.gia * sp.soLuong, 0);
+        if (typeof diaChi !== 'string' || diaChi.trim().length === 0 || diaChi.length > 500) {
+            return res.status(400).json({ success: false, message: 'Địa chỉ nhận hàng không hợp lệ!' });
+        }
 
         const donHangsDoc = await getCollectionDataDoc("donhang", "donhang");
         const chitietDoc = await getCollectionDataDoc("chitietdonhang", "chitietdonhang");
@@ -202,11 +225,11 @@ exports.createOrder = async (req, res) => {
         const newOrder = {
             MaDonHang: nextOrderId,
             MaNguoiDung: userId.toString(),
-            TongTien: tongTien.toFixed(2),
-            DiaChiNhan: diaChi,
-            SoDienThoai: soDienThoai || "",
+            TongTien: total.toFixed(2),
+            DiaChiNhan: diaChi.trim(),
+            SoDienThoai: typeof soDienThoai === 'string' ? soDienThoai.slice(0, 20) : "",
             TrangThai: "Đang xử lý",
-            GhiChu: phuongThucThanhToan,
+            GhiChu: typeof phuongThucThanhToan === 'string' ? phuongThucThanhToan.slice(0, 200) : "",
             NgayDat: new Date().toISOString().replace('T', ' ').substring(0, 19),
             NgayCapNhat: new Date().toISOString().replace('T', ' ').substring(0, 19)
         };
@@ -216,11 +239,11 @@ exports.createOrder = async (req, res) => {
         // Add details
         let detailId = allDetails.reduce((max, d) => Math.max(max, Number(d.MaChiTiet) || 0), 0) + 1;
         
-        const details = sanPham.map(sp => {
+        const details = items.map(sp => {
             const newDetail = {
                 MaChiTiet: (detailId++).toString(),
                 MaDonHang: nextOrderId,
-                MaSanPham: sp.id.toString(),
+                MaSanPham: sp.id,
                 SoLuong: sp.soLuong.toString(),
                 DonGia: sp.gia.toFixed(2),
                 ThanhTien: (sp.gia * sp.soLuong).toFixed(2)
@@ -238,8 +261,8 @@ exports.createOrder = async (req, res) => {
             data: {
                 id: nextOrderId,
                 userId,
-                sanPham,
-                tongTien,
+                sanPham: items,
+                tongTien: total,
                 trangThai: "Đang xử lý",
                 diaChi,
                 phuongThucThanhToan

@@ -6,11 +6,13 @@ const {
     createOrder,
     getAllOrders,
     updateOrder
-} = require("../controllers/donHangController");
+} = require("../controllers/DonHangController");
+const { requireAdmin, requireSelfOrAdmin } = require("../utils/auth");
 
-router.get("/user/:userId", getOrdersByUser);
+router.get("/user/:userId", requireSelfOrAdmin("userId"), getOrdersByUser);
+// Cho phép khách chưa đăng nhập đặt hàng; danh tính lấy từ token nếu có.
 router.post("/", createOrder);
-router.get("/", getAllOrders);
-router.put("/:id", updateOrder);
+router.get("/", requireAdmin, getAllOrders);
+router.put("/:id", requireAdmin, updateOrder);
 
 module.exports = router;

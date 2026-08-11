@@ -225,6 +225,9 @@ class FormValidator {
 
             // Success! Set session
             localStorage.setItem('currentUser', JSON.stringify(result.user));
+            if (result.token) {
+                (window as any).authToken.set(result.token);
+            }
 
             getToast().show(`Xin chào ${result.user.fullName}, Đăng nhập thành công!`, "success");
 

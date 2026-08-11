@@ -201,6 +201,7 @@ function showAccountMenu(anchor: HTMLElement) {
     logoutBtn.addEventListener('click', (e) => {
         e.preventDefault();
         localStorage.removeItem('currentUser');
+        (window as any).authToken.clear();
         toast.show("Đăng xuất thành công!", "info");
         setTimeout(() => {
             window.location.href = 'trangchu.html';

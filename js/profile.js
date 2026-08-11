@@ -71,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnLogout.addEventListener('click', (e) => {
             e.preventDefault();
             localStorage.removeItem('currentUser');
+            window.authToken.clear();
             setTimeout(() => {
                 window.location.href =
                     'trangchu.html';
