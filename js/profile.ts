@@ -1,5 +1,18 @@
 // Paddy Pet Shop - User Profile Logic (profile.ts)
 
+// Gọi API và báo lỗi HTTP / lỗi nghiệp vụ (success = false) thay vì trả về danh sách rỗng
+async function fetchProfileData(url: string): Promise<any> {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Máy chủ trả về lỗi ${response.status} khi gọi ${url}`);
+    }
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.message || `Không tải được dữ liệu từ ${url}`);
+    }
+    return result.data || [];
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // ==========================
@@ -233,26 +246,14 @@ async function showOrders() {
     try {
 
         // Fetch user's orders
-        const response =
-            await fetch(
-                `http://localhost:5000/api/donhang/user/${user.id}`
-            );
-
-        const result =
-            await response.json();
-
-        const orders = result.data || [];
+        const orders = await fetchProfileData(
+            `http://localhost:5000/api/donhang/user/${user.id}`
+        );
 
         // Fetch user's reviews to mark reviewed products
-        const reviewsResponse =
-            await fetch(
-                `http://localhost:5000/api/danhgia/user/${user.id}`
-            );
-
-        const reviewsResult =
-            await reviewsResponse.json();
-
-        const reviews = reviewsResult.data || [];
+        const reviews = await fetchProfileData(
+            `http://localhost:5000/api/danhgia/user/${user.id}`
+        );
 
         // Map containing key: orderId_productId
         const reviewedKeys = new Set<string>(

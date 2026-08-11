@@ -9,6 +9,20 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+// Gọi API và báo lỗi HTTP / lỗi nghiệp vụ (success = false) thay vì trả về danh sách rỗng
+function fetchProfileData(url) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const response = yield fetch(url);
+        if (!response.ok) {
+            throw new Error(`Máy chủ trả về lỗi ${response.status} khi gọi ${url}`);
+        }
+        const result = yield response.json();
+        if (!result.success) {
+            throw new Error(result.message || `Không tải được dữ liệu từ ${url}`);
+        }
+        return result.data || [];
+    });
+}
 document.addEventListener('DOMContentLoaded', () => {
     // ==========================
     // CHECK USER SESSION
@@ -145,13 +159,9 @@ function showOrders() {
     `;
         try {
             // Fetch user's orders
-            const response = yield fetch(`http://localhost:5000/api/donhang/user/${user.id}`);
-            const result = yield response.json();
-            const orders = result.data || [];
+            const orders = yield fetchProfileData(`http://localhost:5000/api/donhang/user/${user.id}`);
             // Fetch user's reviews to mark reviewed products
-            const reviewsResponse = yield fetch(`http://localhost:5000/api/danhgia/user/${user.id}`);
-            const reviewsResult = yield reviewsResponse.json();
-            const reviews = reviewsResult.data || [];
+            const reviews = yield fetchProfileData(`http://localhost:5000/api/danhgia/user/${user.id}`);
             // Map containing key: orderId_productId
             const reviewedKeys = new Set(reviews.map((r) => `${r.orderId}_${r.productId}`));
             renderOrders(orders, reviewedKeys);

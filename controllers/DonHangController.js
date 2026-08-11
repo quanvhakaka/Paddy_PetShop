@@ -14,10 +14,14 @@ const getCollectionDataDoc = async (colName, typeName) => {
 
 const saveCollectionDataDoc = async (colName, typeName, data) => {
     const col = mongoose.connection.db.collection(colName);
-    await col.updateOne(
+    const result = await col.updateOne(
         { type: "table", name: typeName },
-        { $set: { data } }
+        { $set: { data } },
+        { upsert: true }
     );
+    if (!result.acknowledged) {
+        throw new Error(`Không ghi được dữ liệu vào collection "${colName}"`);
+    }
 };
 
 exports.getOrdersByUser = async (req, res) => {
@@ -189,6 +193,21 @@ exports.createOrder = async (req, res) => {
     try {
         const { userId, sanPham, tongTien, diaChi, soDienThoai, phuongThucThanhToan } = req.body;
 
+        if (!userId || !Array.isArray(sanPham) || sanPham.length === 0 || !Number.isFinite(Number(tongTien)) || !diaChi) {
+            return res.status(400).json({
+                success: false,
+                message: "Thiếu thông tin đơn hàng (userId, sanPham, tongTien, diaChi)!"
+            });
+        }
+
+        const invalidItem = sanPham.find(sp => !sp || sp.id === undefined || !Number.isFinite(Number(sp.gia)) || !Number.isFinite(Number(sp.soLuong)));
+        if (invalidItem) {
+            return res.status(400).json({
+                success: false,
+                message: "Sản phẩm trong đơn hàng không hợp lệ!"
+            });
+        }
+
         const donHangsDoc = await getCollectionDataDoc("donhang", "donhang");
         const chitietDoc = await getCollectionDataDoc("chitietdonhang", "chitietdonhang");
 
@@ -202,7 +221,7 @@ exports.createOrder = async (req, res) => {
         const newOrder = {
             MaDonHang: nextOrderId,
             MaNguoiDung: userId.toString(),
-            TongTien: tongTien.toFixed(2),
+            TongTien: Number(tongTien).toFixed(2),
             DiaChiNhan: diaChi,
             SoDienThoai: soDienThoai || "",
             TrangThai: "Đang xử lý",
@@ -221,9 +240,9 @@ exports.createOrder = async (req, res) => {
                 MaChiTiet: (detailId++).toString(),
                 MaDonHang: nextOrderId,
                 MaSanPham: sp.id.toString(),
-                SoLuong: sp.soLuong.toString(),
-                DonGia: sp.gia.toFixed(2),
-                ThanhTien: (sp.gia * sp.soLuong).toFixed(2)
+                SoLuong: Number(sp.soLuong).toString(),
+                DonGia: Number(sp.gia).toFixed(2),
+                ThanhTien: (Number(sp.gia) * Number(sp.soLuong)).toFixed(2)
             };
             return newDetail;
         });

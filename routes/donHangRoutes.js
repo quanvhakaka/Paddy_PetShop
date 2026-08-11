@@ -6,7 +6,7 @@ const {
     createOrder,
     getAllOrders,
     updateOrder
-} = require("../controllers/donHangController");
+} = require("../controllers/DonHangController");
 
 router.get("/user/:userId", getOrdersByUser);
 router.post("/", createOrder);

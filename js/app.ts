@@ -109,6 +109,18 @@ class ToastNotification {
 const toast = new ToastNotification();
 (window as any).toast = toast;
 
+// Đọc dữ liệu JSON trong localStorage, ghi log khi dữ liệu bị hỏng thay vì bỏ qua âm thầm
+function readStoredJSON<T>(key: string, fallback: T): T {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    try {
+        return JSON.parse(raw) as T;
+    } catch (e) {
+        console.error(`Dữ liệu "${key}" trong localStorage không hợp lệ:`, e);
+        return fallback;
+    }
+}
+
 // 3. User Authentication State Management
 function checkLoginState() {
     const userDisplay = document.getElementById('user-display-name');
@@ -225,11 +237,7 @@ function initializeCart() {
     const cartData = localStorage.getItem('cart');
     
     if (cartData) {
-        try {
-            cart = JSON.parse(cartData);
-        } catch (e) {
-            cart = [];
-        }
+        cart = readStoredJSON<CartItem[]>('cart', []);
     } else {
         // Seed standard initial cart items
         cart = [
@@ -279,16 +287,7 @@ function updateCartUI(cart: CartItem[]) {
 }
 
 function addToCart(item: { id: number; title: string; price: number; img: string }, qty: number = 1) {
-    let cart: CartItem[] = [];
-    const cartData = localStorage.getItem('cart');
-    
-    if (cartData) {
-        try {
-            cart = JSON.parse(cartData);
-        } catch (e) {
-            cart = [];
-        }
-    }
+    const cart: CartItem[] = readStoredJSON<CartItem[]>('cart', []);
     
     const existingIndex = cart.findIndex(c => c.id === item.id);
     if (existingIndex > -1) {
@@ -824,7 +823,10 @@ function setupCartDrawerUI() {
         checkoutForm.addEventListener('submit', (e) => {
             e.preventDefault();
             if (validateCheckoutForm()) {
-                submitCheckoutForm();
+                submitCheckoutForm().catch(err => {
+                    console.error("Lỗi khi xử lý đặt hàng:", err);
+                    toast.show("Đặt hàng thất bại, vui lòng thử lại!", "error");
+                });
             }
         });
     }
@@ -866,15 +868,7 @@ function renderCartDrawerList() {
     
     body.innerHTML = '';
 
-    const cartData = localStorage.getItem('cart');
-    let cart: CartItem[] = [];
-    if (cartData) {
-        try {
-            cart = JSON.parse(cartData);
-        } catch(e) {
-            cart = [];
-        }
-    }
+    const cart: CartItem[] = readStoredJSON<CartItem[]>('cart', []);
 
     if (cart.length === 0) {
         body.innerHTML = `
@@ -916,10 +910,9 @@ function renderCartDrawerList() {
 
 // Global actions for Cart Items in Drawer
 (window as any).changeDrawerQty = function(id: number, delta: number) {
-    const cartData = localStorage.getItem('cart');
-    if (!cartData) return;
+    if (!localStorage.getItem('cart')) return;
     try {
-        let cart: CartItem[] = JSON.parse(cartData);
+        const cart: CartItem[] = readStoredJSON<CartItem[]>('cart', []);
         const idx = cart.findIndex(c => c.id === id);
         if (idx > -1) {
             cart[idx].quantity += delta;
@@ -930,42 +923,39 @@ function renderCartDrawerList() {
             updateCartUI(cart);
             renderCartDrawerList();
         }
-    } catch(e) {}
+    } catch(e) {
+        console.error("Lỗi cập nhật số lượng trong giỏ hàng:", e);
+        toast.show("Không thể cập nhật giỏ hàng, vui lòng thử lại!", "error");
+    }
 };
 
 (window as any).removeDrawerItem = function(id: number) {
-    const cartData = localStorage.getItem('cart');
-    if (!cartData) return;
+    if (!localStorage.getItem('cart')) return;
     try {
-        let cart: CartItem[] = JSON.parse(cartData);
-        cart = cart.filter(c => c.id !== id);
+        const cart: CartItem[] = readStoredJSON<CartItem[]>('cart', []).filter(c => c.id !== id);
         localStorage.setItem('cart', JSON.stringify(cart));
         updateCartUI(cart);
         renderCartDrawerList();
         toast.show("Đã xóa mặt hàng khỏi giỏ hàng", "info");
-    } catch(e) {}
+    } catch(e) {
+        console.error("Lỗi xóa mặt hàng khỏi giỏ hàng:", e);
+        toast.show("Không thể xóa mặt hàng, vui lòng thử lại!", "error");
+    }
 };
 
 function openCheckoutModal() {
-    const cartData = localStorage.getItem('cart');
-    let cart: CartItem[] = [];
-    if (cartData) {
-        try { cart = JSON.parse(cartData); } catch(e) {}
-    }
+    const cart: CartItem[] = readStoredJSON<CartItem[]>('cart', []);
     if (cart.length === 0) {
         toast.show("Giỏ hàng của bạn đang trống!", "error");
         return;
     }
 
     // Prefill info if user is logged in
-    const userSession = localStorage.getItem('currentUser');
-    if (userSession) {
-        try {
-            const userObj: User = JSON.parse(userSession);
-            (document.getElementById('chk-name') as HTMLInputElement).value = userObj.fullName || '';
-            (document.getElementById('chk-phone') as HTMLInputElement).value = userObj.phone || '';
-            (document.getElementById('chk-email') as HTMLInputElement).value = userObj.email || '';
-        } catch(e) {}
+    const userObj = readStoredJSON<User | null>('currentUser', null);
+    if (userObj) {
+        (document.getElementById('chk-name') as HTMLInputElement).value = userObj.fullName || '';
+        (document.getElementById('chk-phone') as HTMLInputElement).value = userObj.phone || '';
+        (document.getElementById('chk-email') as HTMLInputElement).value = userObj.email || '';
     }
 
     const totalCount = cart.reduce((tot, c) => tot + c.quantity, 0);
@@ -1019,17 +1009,17 @@ function validateCheckoutForm(): boolean {
     return isValid;
 }
 
-function submitCheckoutForm() {
+async function submitCheckoutForm() {
     const name = (document.getElementById('chk-name') as HTMLInputElement).value.trim();
     const phone = (document.getElementById('chk-phone') as HTMLInputElement).value.trim();
     const email = (document.getElementById('chk-email') as HTMLInputElement).value.trim();
     const address = (document.getElementById('chk-address') as HTMLTextAreaElement).value.trim();
     const payment = (document.getElementById('chk-payment') as HTMLSelectElement).value as 'cod' | 'banking';
 
-    const cartData = localStorage.getItem('cart');
-    let cart: CartItem[] = [];
-    if (cartData) {
-        try { cart = JSON.parse(cartData); } catch(e) {}
+    const cart: CartItem[] = readStoredJSON<CartItem[]>('cart', []);
+    if (cart.length === 0) {
+        toast.show("Giỏ hàng của bạn đang trống!", "error");
+        return;
     }
 
     const totalPrice = cart.reduce((tot, c) => tot + (c.price * c.quantity), 0);
@@ -1054,26 +1044,9 @@ function submitCheckoutForm() {
         status: 'pending'
     };
 
-    // Load existing orders and append to localStorage
-    let orders: Order[] = [];
-    const existingOrders = localStorage.getItem('orders');
-    if (existingOrders) {
-        try { orders = JSON.parse(existingOrders); } catch(e) {}
-    }
-    
-    // Unshift to place newest orders first
-    orders.unshift(newOrder);
-    localStorage.setItem('orders', JSON.stringify(orders));
-
     // Get current logged-in user id
-    const userSession = localStorage.getItem('currentUser');
-    let userId = "guest";
-    if (userSession) {
-        try {
-            const userObj = JSON.parse(userSession);
-            userId = userObj.id || userObj.MaNguoiDung || "guest";
-        } catch(e) {}
-    }
+    const userObj = readStoredJSON<any>('currentUser', null);
+    const userId = (userObj && (userObj.id || userObj.MaNguoiDung)) || "guest";
 
     // Save to MongoDB
     const backendItems = cart.map(c => ({
@@ -1084,37 +1057,51 @@ function submitCheckoutForm() {
         hinhAnh: c.img
     }));
 
-    fetch("http://localhost:5000/api/donhang", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            userId,
-            sanPham: backendItems,
-            tongTien: totalPrice,
-            diaChi: address,
-            soDienThoai: phone,
-            phuongThucThanhToan: payment === "cod" ? "Thanh toán khi nhận hàng (COD)" : "Chuyển khoản Ngân hàng (Ví/ATM)",
-            trangThai: "Đang xử lý"
-        })
-    })
-    .then(res => res.json())
-    .then(data => {
-        console.log("Order saved to database:", data);
-    })
-    .catch(err => {
-        console.error("Error saving order to database:", err);
-    });
+    const submitBtn = document.querySelector('#checkout-form-front button[type="submit"]') as HTMLButtonElement | null;
+    if (submitBtn) submitBtn.disabled = true;
 
-    // Clear cart
-    localStorage.removeItem('cart');
-    updateCartUI([]);
+    try {
+        const response = await fetch("http://localhost:5000/api/donhang", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId,
+                sanPham: backendItems,
+                tongTien: totalPrice,
+                diaChi: address,
+                soDienThoai: phone,
+                phuongThucThanhToan: payment === "cod" ? "Thanh toán khi nhận hàng (COD)" : "Chuyển khoản Ngân hàng (Ví/ATM)",
+                trangThai: "Đang xử lý"
+            })
+        });
 
-    // Close Modal
-    toggleCheckoutModal(false);
+        const data = await response.json().catch(() => null);
 
-    toast.show("Đặt hàng thành công! Đơn hàng đang được xử lý.", "success", 4000);
+        if (!response.ok || !data || !data.success) {
+            const message = (data && data.message) || `Máy chủ trả về lỗi ${response.status}`;
+            console.error("Không lưu được đơn hàng:", message);
+            toast.show(`Đặt hàng thất bại: ${message}`, "error", 5000);
+            return;
+        }
+
+        // Chỉ lưu lịch sử và xóa giỏ hàng khi backend đã ghi nhận đơn hàng
+        const orders: Order[] = readStoredJSON<Order[]>('orders', []);
+        orders.unshift(newOrder);
+        localStorage.setItem('orders', JSON.stringify(orders));
+
+        localStorage.removeItem('cart');
+        updateCartUI([]);
+        toggleCheckoutModal(false);
+
+        toast.show("Đặt hàng thành công! Đơn hàng đang được xử lý.", "success", 4000);
+    } catch (err) {
+        console.error("Lỗi khi lưu đơn hàng:", err);
+        toast.show("Không thể kết nối máy chủ, đơn hàng chưa được đặt. Giỏ hàng của bạn vẫn được giữ lại!", "error", 5000);
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+    }
 }
 
 // 7. Initialize on DOM ready

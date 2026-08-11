@@ -4,7 +4,11 @@ const NguoiDung = require('../models/NguoiDung');
 const register = async (req, res) => {
     try {
         const { fullName, email, phone, password } = req.body;
-        
+
+        if (!fullName || !email || !phone || !password) {
+            return res.status(400).json({ success: false, message: 'Vui lòng nhập đầy đủ thông tin đăng ký!' });
+        }
+
         let nguoiDungDoc = await NguoiDung.findOne({ type: "table", name: "nguoidung" });
         if (!nguoiDungDoc) {
             // Khởi tạo nếu chưa có
@@ -48,6 +52,10 @@ const register = async (req, res) => {
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ success: false, message: 'Vui lòng nhập email và mật khẩu!' });
+        }
 
         const nguoiDungDoc = await NguoiDung.findOne({ type: "table", name: "nguoidung" });
         if (!nguoiDungDoc || !nguoiDungDoc.data) {
@@ -108,6 +116,10 @@ const updateUserRole = async (req, res) => {
     try {
         const userId = req.params.id;
         const { roleId } = req.body; // "1" for Admin, "2" for User (Khách hàng)
+
+        if (roleId === undefined || roleId === null || roleId === '') {
+            return res.status(400).json({ success: false, message: 'Thiếu vai trò cần cập nhật' });
+        }
 
         let nguoiDungDoc = await NguoiDung.findOne({ type: "table", name: "nguoidung" });
         if (!nguoiDungDoc || !nguoiDungDoc.data) {

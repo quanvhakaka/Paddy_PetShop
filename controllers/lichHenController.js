@@ -14,10 +14,14 @@ const getCollectionDataDoc = async (colName, typeName) => {
 
 const saveCollectionDataDoc = async (colName, typeName, data) => {
     const col = mongoose.connection.db.collection(colName);
-    await col.updateOne(
+    const result = await col.updateOne(
         { type: "table", name: typeName },
-        { $set: { data } }
+        { $set: { data } },
+        { upsert: true }
     );
+    if (!result.acknowledged) {
+        throw new Error(`Không ghi được dữ liệu vào collection "${colName}"`);
+    }
 };
 
 // Create a new appointment booking
@@ -40,7 +44,7 @@ exports.createAppointment = async (req, res) => {
             price
         } = req.body;
 
-        if (!customerName || !customerPhone || !address || !petName || !petType || !date || !branch || !time || !services || services.length === 0) {
+        if (!customerName || !customerPhone || !address || !petName || !petType || typeof date !== 'string' || !date || !branch || typeof time !== 'string' || !time || !Array.isArray(services) || services.length === 0) {
             return res.status(400).json({
                 success: false,
                 message: "Vui lòng nhập đầy đủ thông tin bắt buộc!"
@@ -49,12 +53,10 @@ exports.createAppointment = async (req, res) => {
 
         // Format Date to dd/mm/yyyy
         let formattedDate = date;
-        try {
-            const parts = date.split('-');
-            if (parts.length === 3) {
-                formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-        } catch(e) {}
+        const dateParts = date.split('-');
+        if (dateParts.length === 3) {
+            formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+        }
 
         // Load tables
         const lichhenDoc = await getCollectionDataDoc("lichhen", "lichhen");
@@ -273,14 +275,12 @@ exports.getAppointments = async (req, res) => {
 
             // DateTime formatting (from ThoiGianBatDau: "YYYY-MM-DD HH:mm:ss" to "DD/MM/YYYY HH:mm")
             let flatDateTime = appt.ThoiGianBatDau || "";
-            if (flatDateTime && flatDateTime.includes(" ")) {
-                try {
-                    const [dPart, tPart] = flatDateTime.split(" ");
-                    const dSubparts = dPart.split("-");
-                    if (dSubparts.length === 3) {
-                        flatDateTime = `${dSubparts[2]}/${dSubparts[1]}/${dSubparts[0]} ${tPart.substring(0, 5)}`;
-                    }
-                } catch(e) {}
+            if (typeof flatDateTime === "string" && flatDateTime.includes(" ")) {
+                const [dPart, tPart] = flatDateTime.split(" ");
+                const dSubparts = dPart.split("-");
+                if (dSubparts.length === 3) {
+                    flatDateTime = `${dSubparts[2]}/${dSubparts[1]}/${dSubparts[0]} ${tPart.substring(0, 5)}`;
+                }
             }
 
             // Estimate price based on services
